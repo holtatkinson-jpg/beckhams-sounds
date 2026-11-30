@@ -214,7 +214,7 @@
           label: 'Fire & Rescue', call: '999',
           livery: { body: RED, band: ['#f6e500', RED], pattern: 'checks', lights: [BLUE, BLUE], text: 'FIRE', textColor: WHITE },
           sounds: [
-            snd('twotone', 'Two-Tone', '🎶', 'Nee-naw', R.ukTwoTone),
+            snd('twotone', 'Two-Tone', '🎶', 'Nee-naw', once(R.ukTwoTone, 'uk-fire-two-tone.m4a')),
             snd('wail', 'Wail', '🌊', 'Weeee-ooooo', sweep(600, 1500, 1.6, 2.4)),
             snd('yelp', 'Yelp', '⚡', 'Wup-wup-wup', R.yelpFast),
             snd('horn', 'Bull Horn', '📯', 'Bap! Bap!', R.bullHorn),
@@ -224,9 +224,9 @@
           label: 'Police', call: '999',
           livery: { body: WHITE, band: ['#f6e500', '#1f5fd0'], pattern: 'checks', lights: [BLUE, BLUE], text: 'POLICE', textColor: '#16181d' },
           sounds: [
-            snd('twotone', 'Two-Tone', '🎶', 'Nee-naw', R.ukTwoTone),
-            snd('wail', 'Wail', '🌊', 'Weeee-ooooo', sweep(600, 1500, 1.6, 2.4)),
-            snd('yelp', 'Yelp', '⚡', 'Wup-wup-wup', R.yelpFast),
+            snd('twotone', 'Two-Tone', '🎶', 'Nee-naw', once(R.ukTwoTone, 'uk-police-two-tone.m4a')),
+            snd('wail', 'Wail', '🌊', 'Weeee-ooooo', once(sweep(600, 1500, 1.6, 2.4), 'uk-police-wail.m4a')),
+            snd('yelp', 'Yelp', '⚡', 'Wup-wup-wup', once(R.yelpFast, 'uk-police-yelp.m4a')),
             snd('phaser', 'Phaser', '✨', 'Pew-pew-pew', R.phaser),
           ],
         },
@@ -237,6 +237,8 @@
             snd('twotone', 'Two-Tone', '🎶', 'Nee-naw', R.ukTwoTone),
             snd('wail', 'Wail', '🌊', 'Weeee-ooooo', sweep(600, 1500, 1.6, 2.4)),
             snd('yelp', 'Yelp', '⚡', 'Wup-wup-wup', R.yelpFast),
+            snd('real', 'Real Ambulance', '🚑', 'Weee-ooo... wup-wup... weee-ooo', once(sweep(600, 1500, 1.6, 2.4), 'uk-ambulance-siren.m4a')),
+            snd('pass', 'Driving Past', '💨', 'Weee-ooo... whoosh!', once(sweep(600, 1500, 1.6, 2.4), 'uk-ambulance-passing.m4a')),
           ],
         },
       },
@@ -321,6 +323,7 @@
           sounds: [
             snd('bitonale', 'Police Two-Tone', '🎶', 'Dee-doo-dee-doo', tones([[466, 0.38], [622, 0.38]])),
             snd('yelp', 'Yelp', '⚡', 'Wup-wup-wup', R.yelp),
+            snd('pass', 'Driving Past', '💨', 'Dee-doo-dee-doo... whoosh!', once(tones([[466, 0.38], [622, 0.38]]), 'italy-police-passing.m4a')),
           ],
         },
         ems: {
@@ -329,6 +332,7 @@
           sounds: [
             snd('bitonale', 'Two-Tone', '🎶', 'Nii-noo-nii-noo', tones([[392, 0.45], [660, 0.45]])),
             snd('wail', 'Wail', '🌊', 'Weeee-ooooo', R.wailSlow),
+            snd('pass', 'Driving Past', '💨', 'Nii-noo-nii-noo... whoosh!', once(tones([[392, 0.45], [660, 0.45]]), 'italy-ambulance-passing.m4a')),
           ],
         },
       },
@@ -343,13 +347,14 @@
           sounds: [
             snd('wail', 'Wail', '🌊', 'Weeee-ooooo', R.wailSlow),
             snd('horn', 'Air Horn', '📯', 'HOOONK!', R.airHorn),
+            snd('real', 'Real Fire Truck', '🚒', 'Recorded in Alicante', once(R.wailSlow, 'spain-fire-siren.m4a')),
           ],
         },
         police: {
           label: 'Policía', call: '112',
           livery: { body: WHITE, band: ['#12357a', WHITE], pattern: 'checks', lights: [BLUE, BLUE], text: 'POLICÍA', textColor: '#12357a' },
           sounds: [
-            snd('wail', 'Wail', '🌊', 'Weeee-ooooo', R.wail),
+            snd('wail', 'Wail', '🌊', 'Weeee-ooooo', once(R.wail, 'spain-police-wail.m4a')),
             snd('yelp', 'Yelp', '⚡', 'Wup-wup-wup', R.yelp),
           ],
         },
@@ -359,6 +364,7 @@
           sounds: [
             snd('nino', 'Ni-No', '🎵', 'Ni-no, ni-no', R.hiLo),
             snd('wail', 'Wail', '🌊', 'Weeee-ooooo', R.wailSlow),
+            snd('pass', 'Driving Past', '💨', 'Recorded on a busy street in Madrid', once(R.hiLo, 'spain-ambulance-passing.m4a')),
           ],
         },
       },
@@ -455,6 +461,7 @@
           livery: { body: WHITE, band: [RED], pattern: 'stripe', lights: [RED, RED], text: '救急', textColor: RED, symbol: '#1f5fd0' },
           sounds: [
             snd('piipoo', 'Pii-Poo', '🎶', 'Pii-poo, pii-poo', tones([[960, 0.65], [770, 0.65]], { wave: 'triangle', lp: 4200, peak: 900, gain: 0.28 })),
+            snd('pass', 'Driving Past', '💨', 'Pii-poo, pii-poo... whoosh!', once(tones([[960, 0.65], [770, 0.65]], { wave: 'triangle', lp: 4200, peak: 900, gain: 0.28 }), 'japan-ambulance-passing.m4a')),
           ],
         },
       },
@@ -537,6 +544,7 @@
           sounds: [
             snd('wail', 'Wail', '🌊', 'Weeee-ooooo', R.wail),
             snd('yelp', 'Yelp', '⚡', 'Wup-wup-wup', R.yelp),
+            snd('real', 'Real Patrol Car', '🚓', 'Weee-ooo (recorded in Seoul)', once(R.wail, 'korea-police-siren.m4a')),
           ],
         },
         ems: {
@@ -560,6 +568,7 @@
             snd('wail', 'Wail', '🌊', 'Weeee-ooooo', R.wail),
             snd('yelp', 'Yelp', '⚡', 'Wup-wup-wup', R.yelp),
             snd('horn', 'Air Horn', '📯', 'HOOONK!', R.airHorn),
+            snd('pass', 'Driving Past', '💨', 'Weee-ooo... whoosh!', once(R.wail, 'australia-fire-passing.m4a')),
           ],
         },
         police: {
@@ -575,7 +584,7 @@
           label: 'Ambulance', call: '000',
           livery: { body: WHITE, band: [WHITE, RED], pattern: 'checks', lights: [RED, WHITE], text: 'AMBULANCE', textColor: RED, symbol: RED },
           sounds: [
-            snd('wail', 'Wail', '🌊', 'Weeee-ooooo', R.wail),
+            snd('wail', 'Wail', '🌊', 'Weeee-ooooo', once(R.wail, 'australia-ambulance-wail.m4a')),
             snd('yelp', 'Yelp', '⚡', 'Wup-wup-wup', R.yelp),
             snd('hilo', 'Hi-Lo', '🎵', 'Dee-doo', R.hiLo),
           ],
@@ -793,6 +802,32 @@
       licence: 'CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0)', url: 'commons.wikimedia.org/wiki/File:Air_horn_use_on_a_Toronto_Fire_truck.webm' },
     { what: 'Switzerland: Post Bus Horn', title: 'Postauto (CH) Dreiklanghorn.ogg', by: 'Mateus2019',
       licence: 'CC BY 2.0 DE (creativecommons.org/licenses/by/2.0/de)', url: 'commons.wikimedia.org/wiki/File:Postauto_(CH)_Dreiklanghorn.ogg' },
+    { what: 'United Kingdom fire engine: Two-Tone', title: 'Siren fire engine British', by: 'SoundingSam',
+      licence: 'CC0 (creativecommons.org/publicdomain/zero/1.0)', url: 'freesound.org/people/SoundingSam/sounds/706295' },
+    { what: 'United Kingdom police: Two-Tone, Wail and Yelp', title: 'Sirens.wav', by: 'a Freesound user (account deleted)',
+      licence: 'CC0 (creativecommons.org/publicdomain/zero/1.0)', url: 'freesound.org/people/deleted_user_2104797/sounds/325280' },
+    { what: 'United Kingdom ambulance: Real Ambulance', title: 'Siren Ambulance British', by: 'SoundingSam',
+      licence: 'CC0 (creativecommons.org/publicdomain/zero/1.0)', url: 'freesound.org/people/SoundingSam/sounds/706294' },
+    { what: 'United Kingdom ambulance: Driving Past', title: 'UK ambulance siren pass by.wav', by: 'kwahmah_02',
+      licence: 'CC BY 3.0 (creativecommons.org/licenses/by/3.0)', url: 'freesound.org/people/kwahmah_02/sounds/277508' },
+    { what: 'Italy police: Driving Past', title: 'STE-040 italian police siren.flac', by: 'tim.kahn',
+      licence: 'CC BY 4.0 (creativecommons.org/licenses/by/4.0)', url: 'freesound.org/people/tim.kahn/sounds/28426' },
+    { what: 'Italy ambulance: Driving Past', title: 'AMBULANZA.wav', by: 'extrafonia',
+      licence: 'CC BY 4.0 (creativecommons.org/licenses/by/4.0)', url: 'freesound.org/people/extrafonia/sounds/123085' },
+    { what: 'Spain fire engine: Real Fire Truck', title: 'Fire truck siren. Alicante - Spain', by: 'camiloiriarte',
+      licence: 'CC0 (creativecommons.org/publicdomain/zero/1.0)', url: 'freesound.org/people/camiloiriarte/sounds/321661' },
+    { what: 'Spain police: Wail', title: 'Barcelona police siren 2013.wav', by: 'uair01',
+      licence: 'CC BY 3.0 (creativecommons.org/licenses/by/3.0)', url: 'freesound.org/people/uair01/sounds/242500' },
+    { what: 'Spain ambulance: Driving Past', title: '20100129.ambulance.02.wav', by: 'dobroide',
+      licence: 'CC BY 4.0 (creativecommons.org/licenses/by/4.0)', url: 'freesound.org/people/dobroide/sounds/89683' },
+    { what: 'Japan ambulance: Driving Past', title: 'Japan_Siren_Snippets.wav', by: 'RutgerMuller',
+      licence: 'CC0 (creativecommons.org/publicdomain/zero/1.0)', url: 'freesound.org/people/RutgerMuller/sounds/613280' },
+    { what: 'South Korea police: Real Patrol Car', title: '120630 - police car siren - eq.wav', by: 'sazman',
+      licence: 'CC0 (creativecommons.org/publicdomain/zero/1.0)', url: 'freesound.org/people/sazman/sounds/164053' },
+    { what: 'Australia fire engine: Driving Past', title: 'Fire Truck Siren', by: 'contramundum',
+      licence: 'CC0 (creativecommons.org/publicdomain/zero/1.0)', url: 'freesound.org/people/contramundum/sounds/315758' },
+    { what: 'Australia ambulance: Wail', title: 'Ambulance Sirens - Australia', by: 'Alex_hears_things',
+      licence: 'CC0 (creativecommons.org/publicdomain/zero/1.0)', url: 'freesound.org/people/Alex_hears_things/sounds/754992' },
   ];
 
   // Facts for the Country Cards, Fly There and Rescue Missions.

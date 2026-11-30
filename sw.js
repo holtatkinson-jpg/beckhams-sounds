@@ -1,6 +1,6 @@
 // Lets the app open with no internet. It always tries the network first (so updates
 // show up straight away) and falls back to the saved copy when offline.
-const CACHE = 'beckhams-sounds-v13';
+const CACHE = 'beckhams-sounds-v14';
 const CORE = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/data.js', 'js/word-credits.js', 'js/sirens.js', 'js/vehicles.js', 'js/app.js', 'js/explore.js',
@@ -12,6 +12,10 @@ const CORE = [
   'audio/finland-fire-engine.m4a', 'audio/finland-fire-chief-van.m4a', 'audio/sweden-fire-1958.m4a',
   'audio/netherlands-fire-passing.m4a', 'audio/netherlands-ambulance-passing.m4a', 'audio/netherlands-ambulance-arriving.m4a', 'audio/netherlands-ambulance-horn.m4a',
   'audio/canada-fire-q-siren.m4a', 'audio/canada-fire-air-horn.m4a', 'audio/switzerland-postbus-horn.m4a',
+  'audio/uk-fire-two-tone.m4a', 'audio/uk-police-two-tone.m4a', 'audio/uk-police-wail.m4a', 'audio/uk-police-yelp.m4a',
+  'audio/uk-ambulance-siren.m4a', 'audio/uk-ambulance-passing.m4a', 'audio/italy-police-passing.m4a', 'audio/italy-ambulance-passing.m4a',
+  'audio/spain-fire-siren.m4a', 'audio/spain-police-wail.m4a', 'audio/spain-ambulance-passing.m4a', 'audio/japan-ambulance-passing.m4a',
+  'audio/korea-police-siren.m4a', 'audio/australia-fire-passing.m4a', 'audio/australia-ambulance-wail.m4a',
   // spoken words (Say it like a local)
   'audio/words/en-us-hello.m4a', 'audio/words/en-us-police.m4a', 'audio/words/en-us-ambulance.m4a', 'audio/words/en-us-fire.m4a', 'audio/words/en-uk-hello.m4a', 'audio/words/en-uk-police.m4a',
   'audio/words/en-uk-ambulance.m4a', 'audio/words/en-uk-fire.m4a', 'audio/words/en-au-hello.m4a', 'audio/words/fr-hello.m4a', 'audio/words/fr-police.m4a', 'audio/words/fr-ambulance.m4a',

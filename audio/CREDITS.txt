@@ -78,6 +78,81 @@ switzerland-postbus-horn.m4a
   https://commons.wikimedia.org/wiki/File:Postauto_(CH)_Dreiklanghorn.ogg
   https://creativecommons.org/licenses/by/2.0/de/
 
+uk-fire-two-tone.m4a
+  From "Siren fire engine British" by SoundingSam (Freesound). CC0. Trimmed and adjusted in volume.
+  https://freesound.org/people/SoundingSam/sounds/706295/
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+uk-police-two-tone.m4a
+  From "Sirens.wav" by a Freesound user (account deleted) (Freesound). CC0. Trimmed and adjusted in volume.
+  https://freesound.org/people/deleted_user_2104797/sounds/325280/
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+uk-police-wail.m4a
+  From "Sirens.wav" by a Freesound user (account deleted) (Freesound). CC0. Trimmed and adjusted in volume.
+  https://freesound.org/people/deleted_user_2104797/sounds/325280/
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+uk-police-yelp.m4a
+  From "Sirens.wav" by a Freesound user (account deleted) (Freesound). CC0. Trimmed and adjusted in volume.
+  https://freesound.org/people/deleted_user_2104797/sounds/325280/
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+uk-ambulance-siren.m4a
+  From "Siren Ambulance British" by SoundingSam (Freesound). CC0. Trimmed and adjusted in volume.
+  https://freesound.org/people/SoundingSam/sounds/706294/
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+uk-ambulance-passing.m4a
+  From "UK ambulance siren pass by.wav" by kwahmah_02 (Freesound). CC BY 3.0. Trimmed and adjusted in volume.
+  https://freesound.org/people/kwahmah_02/sounds/277508/
+  https://creativecommons.org/licenses/by/3.0/
+
+italy-police-passing.m4a
+  From "STE-040 italian police siren.flac" by tim.kahn (Freesound). CC BY 4.0. Trimmed and adjusted in volume.
+  https://freesound.org/people/tim.kahn/sounds/28426/
+  https://creativecommons.org/licenses/by/4.0/
+
+italy-ambulance-passing.m4a
+  From "AMBULANZA.wav" by extrafonia (Freesound). CC BY 4.0. Trimmed and adjusted in volume.
+  https://freesound.org/people/extrafonia/sounds/123085/
+  https://creativecommons.org/licenses/by/4.0/
+
+spain-fire-siren.m4a
+  From "Fire truck siren. Alicante - Spain" by camiloiriarte (Freesound). CC0. Trimmed and adjusted in volume.
+  https://freesound.org/people/camiloiriarte/sounds/321661/
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+spain-police-wail.m4a
+  From "Barcelona police siren 2013.wav" by uair01 (Freesound). CC BY 3.0. Trimmed and adjusted in volume.
+  https://freesound.org/people/uair01/sounds/242500/
+  https://creativecommons.org/licenses/by/3.0/
+
+spain-ambulance-passing.m4a
+  From "20100129.ambulance.02.wav" by dobroide (Freesound). CC BY 4.0. Trimmed and adjusted in volume.
+  https://freesound.org/people/dobroide/sounds/89683/
+  https://creativecommons.org/licenses/by/4.0/
+
+japan-ambulance-passing.m4a
+  From "Japan_Siren_Snippets.wav" by RutgerMuller (Freesound). CC0. Trimmed and adjusted in volume.
+  https://freesound.org/people/RutgerMuller/sounds/613280/
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+korea-police-siren.m4a
+  From "120630 - police car siren - eq.wav" by sazman (Freesound). CC0. Trimmed and adjusted in volume.
+  https://freesound.org/people/sazman/sounds/164053/
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+australia-fire-passing.m4a
+  From "Fire Truck Siren" by contramundum (Freesound). CC0. Trimmed and adjusted in volume.
+  https://freesound.org/people/contramundum/sounds/315758/
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+australia-ambulance-wail.m4a
+  From "Ambulance Sirens - Australia" by Alex_hears_things (Freesound). CC0. Trimmed and adjusted in volume.
+  https://freesound.org/people/Alex_hears_things/sounds/754992/
+  https://creativecommons.org/publicdomain/zero/1.0/
+
 SPOKEN WORDS (audio/words)
 Each clip was trimmed, converted to AAC and adjusted in volume, and stays under the licence shown.
 Every original is at https://commons.wikimedia.org/wiki/File: followed by its name.
