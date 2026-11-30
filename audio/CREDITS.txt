@@ -153,6 +153,31 @@ australia-ambulance-wail.m4a
   https://freesound.org/people/Alex_hears_things/sounds/754992/
   https://creativecommons.org/publicdomain/zero/1.0/
 
+new-zealand-fire-responding.m4a
+  From "Ashburton 622 & 6211 (Station Turnout)" by NZ Emergency Group. CC BY 3.0. Sound only, trimmed and adjusted in volume.
+  https://commons.wikimedia.org/wiki/File:Ashburton_622_%26_6211_(Station_Turnout).webm
+  https://creativecommons.org/licenses/by/3.0/
+
+new-zealand-ambulance-responding.m4a
+  From "Ashburton Ambulance Station (Responding)" by NZ Emergency Group. CC BY 3.0. Sound only, trimmed and adjusted in volume.
+  https://commons.wikimedia.org/wiki/File:Ashburton_Ambulance_Station_(Responding).webm
+  https://creativecommons.org/licenses/by/3.0/
+
+new-zealand-ambulance-passing.m4a
+  From "St John ambulance, Dunedin, New Zealand.ogv" by Benchill. CC BY-SA 3.0. Sound only, trimmed and adjusted in volume.
+  https://commons.wikimedia.org/wiki/File:St_John_ambulance,_Dunedin,_New_Zealand.ogv
+  https://creativecommons.org/licenses/by-sa/3.0/
+
+china-ambulance-passing.m4a
+  From "North Sichuan Road, Shanghai - on the road" by Wu Tsan-Cheng (radio aporee). Public Domain Mark 1.0. Trimmed, filtered and adjusted in volume.
+  https://archive.org/details/aporee_20557_23880
+  https://creativecommons.org/publicdomain/mark/1.0/
+
+egypt-ambulance-passing.m4a
+  From "Tahrir Square, Al-Qahira - Tahrir Square" by Robert Rehnig (radio aporee). CC BY 3.0. Trimmed, filtered and adjusted in volume.
+  https://archive.org/details/aporee_13522_15774
+  https://creativecommons.org/licenses/by/3.0/
+
 SPOKEN WORDS (audio/words)
 Each clip was trimmed, converted to AAC and adjusted in volume, and stays under the licence shown.
 Every original is at https://commons.wikimedia.org/wiki/File: followed by its name.

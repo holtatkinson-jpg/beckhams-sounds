@@ -522,6 +522,7 @@
           sounds: [
             snd('twotone', 'Two-Tone', '🎵', 'Dee-doo, dee-doo', tones([[680, 0.8], [520, 0.8]])),
             snd('wail', 'Wail', '🌊', 'Weeee-ooooo', R.wailSlow),
+            snd('pass', 'Driving Past', '💨', 'Dee-doo, dee-doo (recorded in Shanghai)', once(tones([[680, 0.8], [520, 0.8]]), 'china-ambulance-passing.m4a')),
           ],
         },
       },
@@ -602,6 +603,7 @@
             snd('wail', 'Wail', '🌊', 'Weeee-ooooo', R.wail),
             snd('yelp', 'Yelp', '⚡', 'Wup-wup-wup', R.yelp),
             snd('horn', 'Air Horn', '📯', 'HOOONK!', R.airHorn),
+            snd('real', 'Real Fire Engine', '🚒', 'Weee-ooo... off to the rescue!', once(R.wail, 'new-zealand-fire-responding.m4a')),
           ],
         },
         police: {
@@ -619,6 +621,8 @@
             snd('wail', 'Wail', '🌊', 'Weeee-ooooo', R.wail),
             snd('yelp', 'Yelp', '⚡', 'Wup-wup-wup', R.yelp),
             snd('hilo', 'Hi-Lo', '🎵', 'Dee-doo', R.hiLo),
+            snd('real', 'Real Ambulance', '🚑', 'Weee-ooo... on the way!', once(R.wail, 'new-zealand-ambulance-responding.m4a')),
+            snd('pass', 'Driving Past', '💨', 'Wup-wup-wup... whoosh!', once(R.yelp, 'new-zealand-ambulance-passing.m4a')),
           ],
         },
       },
@@ -680,6 +684,7 @@
           sounds: [
             snd('hilo', 'Hi-Lo', '🎵', 'Dee-doo', R.hiLo),
             snd('wail', 'Wail', '🌊', 'Weeee-ooooo', R.wailSlow),
+            snd('pass', 'Driving Past', '💨', 'Weee-ooo (recorded in Cairo)', once(R.wailSlow, 'egypt-ambulance-passing.m4a')),
           ],
         },
       },
@@ -828,6 +833,16 @@
       licence: 'CC0 (creativecommons.org/publicdomain/zero/1.0)', url: 'freesound.org/people/contramundum/sounds/315758' },
     { what: 'Australia ambulance: Wail', title: 'Ambulance Sirens - Australia', by: 'Alex_hears_things',
       licence: 'CC0 (creativecommons.org/publicdomain/zero/1.0)', url: 'freesound.org/people/Alex_hears_things/sounds/754992' },
+    { what: 'New Zealand fire engine: Real Fire Engine', title: 'Ashburton 622 & 6211 (Station Turnout)', by: 'NZ Emergency Group',
+      licence: 'CC BY 3.0 (creativecommons.org/licenses/by/3.0)', url: 'commons.wikimedia.org/wiki/File:Ashburton_622_%26_6211_(Station_Turnout).webm' },
+    { what: 'New Zealand ambulance: Real Ambulance', title: 'Ashburton Ambulance Station (Responding)', by: 'NZ Emergency Group',
+      licence: 'CC BY 3.0 (creativecommons.org/licenses/by/3.0)', url: 'commons.wikimedia.org/wiki/File:Ashburton_Ambulance_Station_(Responding).webm' },
+    { what: 'New Zealand ambulance: Driving Past', title: 'St John ambulance, Dunedin, New Zealand.ogv', by: 'Benchill',
+      licence: 'CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0)', url: 'commons.wikimedia.org/wiki/File:St_John_ambulance,_Dunedin,_New_Zealand.ogv' },
+    { what: 'China ambulance: Driving Past', title: 'North Sichuan Road, Shanghai - on the road', by: 'Wu Tsan-Cheng (radio aporee)',
+      licence: 'Public Domain Mark 1.0 (creativecommons.org/publicdomain/mark/1.0)', url: 'archive.org/details/aporee_20557_23880' },
+    { what: 'Egypt ambulance: Driving Past', title: 'Tahrir Square, Al-Qahira - Tahrir Square', by: 'Robert Rehnig (radio aporee)',
+      licence: 'CC BY 3.0 (creativecommons.org/licenses/by/3.0)', url: 'archive.org/details/aporee_13522_15774' },
   ];
 
   // Facts for the Country Cards, Fly There and Rescue Missions.
