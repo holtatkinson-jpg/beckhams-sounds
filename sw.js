@@ -1,6 +1,6 @@
 // Lets the app open with no internet. It always tries the network first (so updates
 // show up straight away) and falls back to the saved copy when offline.
-const CACHE = 'beckhams-sounds-v12';
+const CACHE = 'beckhams-sounds-v13';
 const CORE = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/data.js', 'js/word-credits.js', 'js/sirens.js', 'js/vehicles.js', 'js/app.js', 'js/explore.js',
@@ -11,6 +11,7 @@ const CORE = [
   'audio/slovenia-police-siren-1.m4a', 'audio/slovenia-police-siren-2.m4a', 'audio/slovenia-police-siren-3.m4a', 'audio/slovenia-police-motorbike.m4a',
   'audio/finland-fire-engine.m4a', 'audio/finland-fire-chief-van.m4a', 'audio/sweden-fire-1958.m4a',
   'audio/netherlands-fire-passing.m4a', 'audio/netherlands-ambulance-passing.m4a', 'audio/netherlands-ambulance-arriving.m4a', 'audio/netherlands-ambulance-horn.m4a',
+  'audio/canada-fire-q-siren.m4a', 'audio/canada-fire-air-horn.m4a', 'audio/switzerland-postbus-horn.m4a',
   // spoken words (Say it like a local)
   'audio/words/en-us-hello.m4a', 'audio/words/en-us-police.m4a', 'audio/words/en-us-ambulance.m4a', 'audio/words/en-us-fire.m4a', 'audio/words/en-uk-hello.m4a', 'audio/words/en-uk-police.m4a',
   'audio/words/en-uk-ambulance.m4a', 'audio/words/en-uk-fire.m4a', 'audio/words/en-au-hello.m4a', 'audio/words/fr-hello.m4a', 'audio/words/fr-police.m4a', 'audio/words/fr-ambulance.m4a',
@@ -19,6 +20,10 @@ const CORE = [
   'audio/words/es-fire.m4a', 'audio/words/pt-hello.m4a', 'audio/words/pt-police.m4a', 'audio/words/pt-ambulance.m4a', 'audio/words/pt-fire.m4a', 'audio/words/ja-hello.m4a',
   'audio/words/ja-police.m4a', 'audio/words/ja-ambulance.m4a', 'audio/words/ja-fire.m4a', 'audio/words/nl-hello.m4a', 'audio/words/nl-fire.m4a', 'audio/words/nl-ambulance.m4a',
   'audio/words/sv-hello.m4a', 'audio/words/fi-hello.m4a',
+  'audio/words/no-hello.m4a', 'audio/words/no-police.m4a', 'audio/words/no-ambulance.m4a', 'audio/words/no-fire.m4a', 'audio/words/gsw-hello.m4a', 'audio/words/de-ambulanz.m4a',
+  'audio/words/hi-hello.m4a', 'audio/words/hi-police.m4a', 'audio/words/hi-fire.m4a', 'audio/words/zh-hello.m4a', 'audio/words/zh-police.m4a', 'audio/words/zh-fire.m4a',
+  'audio/words/ko-hello.m4a', 'audio/words/ko-police.m4a', 'audio/words/mi-hello.m4a', 'audio/words/af-hello.m4a', 'audio/words/af-police.m4a', 'audio/words/af-ambulance.m4a',
+  'audio/words/ar-hello.m4a', 'audio/words/ar-police.m4a',
 ];
 
 self.addEventListener('install', e => {

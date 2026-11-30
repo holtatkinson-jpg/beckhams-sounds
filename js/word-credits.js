@@ -107,6 +107,11 @@ window.WORD_CREDITS = [
     "title": "De-Feuerwehr.ogg",
     "by": "Jeuwre",
     "licence": "CC BY-SA 4.0"
+   },
+   {
+    "title": "De-Ambulanz.ogg",
+    "by": "Jeuwre",
+    "licence": "CC BY-SA 4.0"
    }
   ]
  },
@@ -247,6 +252,141 @@ window.WORD_CREDITS = [
     "title": "Fi-hei.ogg",
     "by": "Vassilik",
     "licence": "CC BY-SA 3.0"
+   }
+  ]
+ },
+ {
+  "lang": "Norwegian",
+  "items": [
+   {
+    "title": "No-hei.ogg",
+    "by": "Husglede",
+    "licence": "Public domain"
+   },
+   {
+    "title": "LL-Q9043 (nor)-Telaneo-politi.wav",
+    "by": "Telaneo (Lingua Libre)",
+    "licence": "CC0"
+   },
+   {
+    "title": "LL-Q9043 (nor)-Telaneo-ambulanse.wav",
+    "by": "Telaneo (Lingua Libre)",
+    "licence": "CC0"
+   },
+   {
+    "title": "LL-Q9043 (nor)-Teodor605-brannbil.wav",
+    "by": "Teodor605 (Lingua Libre)",
+    "licence": "CC0"
+   }
+  ]
+ },
+ {
+  "lang": "Swiss German",
+  "items": [
+   {
+    "title": "Gsw-züritüütsch-Grüezi.ogg",
+    "by": "Terfili",
+    "licence": "CC BY-SA 4.0"
+   }
+  ]
+ },
+ {
+  "lang": "Hindi",
+  "items": [
+   {
+    "title": "LL-Q1568 (hin)-QueerEcofeminist-नमस्ते.wav",
+    "by": "QueerEcofeminist (Lingua Libre)",
+    "licence": "CC BY-SA 4.0"
+   },
+   {
+    "title": "LL-Q1568 (hin)-QueerEcofeminist-पुलिस.wav",
+    "by": "QueerEcofeminist (Lingua Libre)",
+    "licence": "CC BY-SA 4.0"
+   },
+   {
+    "title": "LL-Q1568 (hin)-EditorFX-आग.wav",
+    "by": "EditorFX (Lingua Libre)",
+    "licence": "CC0"
+   }
+  ]
+ },
+ {
+  "lang": "Mandarin Chinese",
+  "items": [
+   {
+    "title": "LL-Q9192 (cmn)-Bakerkobe-你好.wav",
+    "by": "Bakerkobe (Lingua Libre)",
+    "licence": "CC BY-SA 4.0"
+   },
+   {
+    "title": "LL-Q9192 (cmn)-CanonNi-警察.wav",
+    "by": "CanonNi (Lingua Libre)",
+    "licence": "CC0"
+   },
+   {
+    "title": "LL-Q9192 (cmn)-Fake estate-消防.wav",
+    "by": "Fake estate (Lingua Libre)",
+    "licence": "CC BY-SA 4.0"
+   }
+  ]
+ },
+ {
+  "lang": "Korean",
+  "items": [
+   {
+    "title": "LL-Q9176 (kor)-Gaillon27-안녕하세요.wav",
+    "by": "Gaillon27 (Lingua Libre)",
+    "licence": "CC BY-SA 4.0"
+   },
+   {
+    "title": "LL-Q9176 (kor)-CHK2605-경찰.wav",
+    "by": "CHK2605 (Lingua Libre)",
+    "licence": "CC0"
+   }
+  ]
+ },
+ {
+  "lang": "Māori",
+  "items": [
+   {
+    "title": "LL-Q1860 (eng)-Pohewatanga-kia ora.wav",
+    "by": "Pohewatanga (Lingua Libre)",
+    "licence": "CC BY-SA 4.0"
+   }
+  ]
+ },
+ {
+  "lang": "Afrikaans",
+  "items": [
+   {
+    "title": "LL-Q14196 (afr)-Oesjaar-hallo.wav",
+    "by": "Oesjaar (Lingua Libre)",
+    "licence": "CC BY-SA 4.0"
+   },
+   {
+    "title": "LL-Q14196 (afr)-Oesjaar-polisie.wav",
+    "by": "Oesjaar (Lingua Libre)",
+    "licence": "CC BY-SA 4.0"
+   },
+   {
+    "title": "LL-Q14196 (afr)-Oesjaar-ambulans.wav",
+    "by": "Oesjaar (Lingua Libre)",
+    "licence": "CC BY-SA 4.0"
+   }
+  ]
+ },
+ {
+  "lang": "Arabic",
+  "items": [
+   {
+    "title": "Ar-أهلا.oga",
+    "by": "TwoThirty at English Wikibooks",
+    "licence": "Public domain"
+   },
+   {
+    "title": "LL-Q13955 (ara)-Fjmustak-الشرطة.wav",
+    "by": "Fjmustak (Lingua Libre)",
+    "licence": "CC BY-SA 4.0"
    }
   ]
  }

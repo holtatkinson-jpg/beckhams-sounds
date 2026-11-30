@@ -83,9 +83,10 @@
           label: 'Fire Rescue', call: '911',
           livery: { body: RED, band: [WHITE, '#ffd23f'], pattern: 'stripe', lights: [RED, WHITE], text: 'FIRE', textColor: WHITE },
           sounds: [
+            snd('q', 'Q Siren', '🌀', 'Rrrrr-OOOOO-rrrrr', once(R.mech, 'canada-fire-q-siren.m4a')),
             snd('wail', 'Wail', '🌊', 'Weeee-ooooo', R.wailSlow),
             snd('yelp', 'Yelp', '⚡', 'Wup-wup-wup', R.yelp),
-            snd('horn', 'Air Horn', '📯', 'HOOONK!', R.airHorn),
+            snd('horn', 'Air Horn', '📯', 'HOOONK! HOOONK!', once(R.airHorn, 'canada-fire-air-horn.m4a')),
           ],
         },
         police: {
@@ -364,7 +365,7 @@
     },
     {
       id: 'ch', iso: '756', name: 'Switzerland', flag: '🇨🇭', pin: [8.2, 46.8],
-      fact: 'Switzerland has three numbers to remember: 117 for police, 118 for fire and 144 for an ambulance.',
+      fact: 'Swiss yellow post buses play a three-note horn on mountain roads: "Tü-ta-too!" Tap the 🚌 button to hear a real one.',
       services: {
         fire: {
           label: 'Feuerwehr', call: '118',
@@ -372,6 +373,8 @@
           sounds: [
             snd('air', 'Two-Tone Air Horn', '📯', 'Taa-tüü, taa-tüü', tones([[277, 0.9], [415, 0.9]], { wave: 'sawtooth', lp: 2200, peak: 800, gain: 0.34 })),
             snd('horn', 'Two-Tone Horn', '🎶', 'Ta-tü, ta-tü', tones([[277, 0.75], [415, 0.75]], { wave: 'sawtooth', lp: 2600, gain: 0.32 })),
+            snd('postbus', 'Post Bus Horn', '🚌', 'Tü-ta-too! (not a fire engine: the yellow mountain bus)', once(
+              tones([[554, 0.45], [659, 0.45], [440, 0.9], [0, 1.2]], { wave: 'sawtooth', lp: 2600 }), 'switzerland-postbus-horn.m4a')),
           ],
         },
         police: {
@@ -784,6 +787,12 @@
     { what: 'Netherlands fire: Fire Trucks Driving Past', title: 'Brandweerwagens passeren met sirene', by: 'GvNL-Steim Workshop (recorded by Robin Koek)',
       licence: 'CC BY 3.0 (creativecommons.org/licenses/by/3.0)',
       url: 'commons.wikimedia.org/wiki/File:Brandweerwagens_passeren_met_sirene_-_SoundCloud_-_GvNL-Steim_Workshop.ogg' },
+    { what: 'Canada fire engine: Q Siren', title: 'A fire truck running the Q siren.webm', by: 'Hillelfrei',
+      licence: 'CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0)', url: 'commons.wikimedia.org/wiki/File:A_fire_truck_running_the_Q_siren.webm' },
+    { what: 'Canada fire engine: Air Horn', title: 'Air horn use on a Toronto Fire truck.webm', by: 'Hillelfrei',
+      licence: 'CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0)', url: 'commons.wikimedia.org/wiki/File:Air_horn_use_on_a_Toronto_Fire_truck.webm' },
+    { what: 'Switzerland: Post Bus Horn', title: 'Postauto (CH) Dreiklanghorn.ogg', by: 'Mateus2019',
+      licence: 'CC BY 2.0 DE (creativecommons.org/licenses/by/2.0/de)', url: 'commons.wikimedia.org/wiki/File:Postauto_(CH)_Dreiklanghorn.ogg' },
   ];
 
   // Facts for the Country Cards, Fly There and Rescue Missions.
@@ -811,7 +820,7 @@
     cn: { capital: 'Beijing', city: [116.4, 39.9], continent: 'Asia', language: 'Mandarin Chinese', hello: 'Nǐ hǎo', tz: 'Asia/Shanghai' },
     kr: { capital: 'Seoul', city: [126.98, 37.57], continent: 'Asia', language: 'Korean', hello: 'Annyeonghaseyo', tz: 'Asia/Seoul' },
     nz: { capital: 'Wellington', city: [174.78, -41.29], continent: 'Oceania', language: 'Māori', hello: 'Kia ora', tz: 'Pacific/Auckland' },
-    za: { capital: 'Pretoria', city: [28.19, -25.75], continent: 'Africa', language: 'Zulu', hello: 'Sawubona', tz: 'Africa/Johannesburg' },
+    za: { capital: 'Pretoria', city: [28.19, -25.75], continent: 'Africa', language: 'Afrikaans', hello: 'Hallo', tz: 'Africa/Johannesburg' },
     eg: { capital: 'Cairo', city: [31.24, 30.04], continent: 'Africa', language: 'Arabic', hello: 'Ahlan', tz: 'Africa/Cairo' },
   };
   for (const c of window.COUNTRIES) Object.assign(c, FACTS[c.id]);
@@ -837,6 +846,14 @@
     se: [word('sv-hello', 'Hej', 'hello')],
     es: [word('es-hello', 'Hola', 'hello'), word('es-police', 'Policía', 'police'), word('es-ambulance', 'Ambulancia', 'ambulance'), word('es-fire', 'Bombero', 'firefighter')],
     ar: [word('es-hello', 'Hola', 'hello'), word('es-police', 'Policía', 'police'), word('es-ambulance', 'Ambulancia', 'ambulance'), word('es-fire', 'Bombero', 'firefighter')],
+    no: [word('no-hello', 'Hei', 'hello'), word('no-police', 'Politi', 'police'), word('no-ambulance', 'Ambulanse', 'ambulance'), word('no-fire', 'Brannbil', 'fire truck')],
+    ch: [word('gsw-hello', 'Grüezi', 'hello'), word('de-police', 'Polizei', 'police'), word('de-ambulanz', 'Ambulanz', 'ambulance'), word('de-fire', 'Feuerwehr', 'fire brigade')],
+    in: [word('hi-hello', 'नमस्ते', 'hello', 'Namaste'), word('hi-police', 'पुलिस', 'police', 'Pulis'), word('hi-fire', 'आग', 'fire', 'Aag')],
+    cn: [word('zh-hello', '你好', 'hello', 'Nǐ hǎo'), word('zh-police', '警察', 'police', 'Jǐngchá'), word('zh-fire', '消防', 'firefighting', 'Xiāofáng')],
+    kr: [word('ko-hello', '안녕하세요', 'hello', 'Annyeonghaseyo'), word('ko-police', '경찰', 'police', 'Gyeongchal')],
+    nz: [word('mi-hello', 'Kia ora', 'hello in Māori')],
+    za: [word('af-hello', 'Hallo', 'hello in Afrikaans'), word('af-police', 'Polisie', 'police'), word('af-ambulance', 'Ambulans', 'ambulance')],
+    eg: [word('ar-hello', 'أهلا', 'hello', 'Ahlan'), word('ar-police', 'الشرطة', 'police', 'Ash-shurta')],
     nl: [word('nl-hello', 'Hallo', 'hello'), word('nl-fire', 'Brandweer', 'fire brigade'), word('nl-ambulance', 'Ambulance', 'ambulance')],
   };
 

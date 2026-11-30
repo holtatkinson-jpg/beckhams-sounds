@@ -63,6 +63,21 @@ netherlands-fire-passing.m4a
   https://commons.wikimedia.org/wiki/File:Brandweerwagens_passeren_met_sirene_-_SoundCloud_-_GvNL-Steim_Workshop.ogg
   https://creativecommons.org/licenses/by/3.0/
 
+canada-fire-q-siren.m4a
+  From "A fire truck running the Q siren.webm" by Hillelfrei. CC BY-SA 4.0. Sound only, trimmed and adjusted in volume.
+  https://commons.wikimedia.org/wiki/File:A_fire_truck_running_the_Q_siren.webm
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+canada-fire-air-horn.m4a
+  From "Air horn use on a Toronto Fire truck.webm" by Hillelfrei. CC BY-SA 4.0. Sound only, trimmed and adjusted in volume.
+  https://commons.wikimedia.org/wiki/File:Air_horn_use_on_a_Toronto_Fire_truck.webm
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+switzerland-postbus-horn.m4a
+  From "Postauto (CH) Dreiklanghorn.ogg" by Mateus2019. CC BY 2.0 DE. Sound only, trimmed and adjusted in volume.
+  https://commons.wikimedia.org/wiki/File:Postauto_(CH)_Dreiklanghorn.ogg
+  https://creativecommons.org/licenses/by/2.0/de/
+
 SPOKEN WORDS (audio/words)
 Each clip was trimmed, converted to AAC and adjusted in volume, and stays under the licence shown.
 Every original is at https://commons.wikimedia.org/wiki/File: followed by its name.
@@ -218,3 +233,83 @@ words/sv-hello.m4a
 words/fi-hello.m4a
   From "Fi-hei.ogg" by Vassilik. CC BY-SA 3.0.
   https://commons.wikimedia.org/wiki/File:Fi-hei.ogg
+
+words/no-hello.m4a
+  From "No-hei.ogg" by Husglede. Public domain.
+  https://commons.wikimedia.org/wiki/File:No-hei.ogg
+
+words/no-police.m4a
+  From "LL-Q9043 (nor)-Telaneo-politi.wav" by Telaneo (Lingua Libre). CC0.
+  https://commons.wikimedia.org/wiki/File:LL-Q9043_(nor)-Telaneo-politi.wav
+
+words/no-ambulance.m4a
+  From "LL-Q9043 (nor)-Telaneo-ambulanse.wav" by Telaneo (Lingua Libre). CC0.
+  https://commons.wikimedia.org/wiki/File:LL-Q9043_(nor)-Telaneo-ambulanse.wav
+
+words/no-fire.m4a
+  From "LL-Q9043 (nor)-Teodor605-brannbil.wav" by Teodor605 (Lingua Libre). CC0.
+  https://commons.wikimedia.org/wiki/File:LL-Q9043_(nor)-Teodor605-brannbil.wav
+
+words/gsw-hello.m4a
+  From "Gsw-züritüütsch-Grüezi.ogg" by Terfili. CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:Gsw-z%C3%BCrit%C3%BC%C3%BCtsch-Gr%C3%BCezi.ogg
+
+words/de-ambulanz.m4a
+  From "De-Ambulanz.ogg" by Jeuwre. CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:De-Ambulanz.ogg
+
+words/hi-hello.m4a
+  From "LL-Q1568 (hin)-QueerEcofeminist-नमस्ते.wav" by QueerEcofeminist (Lingua Libre). CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:LL-Q1568_(hin)-QueerEcofeminist-%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87.wav
+
+words/hi-police.m4a
+  From "LL-Q1568 (hin)-QueerEcofeminist-पुलिस.wav" by QueerEcofeminist (Lingua Libre). CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:LL-Q1568_(hin)-QueerEcofeminist-%E0%A4%AA%E0%A5%81%E0%A4%B2%E0%A4%BF%E0%A4%B8.wav
+
+words/hi-fire.m4a
+  From "LL-Q1568 (hin)-EditorFX-आग.wav" by EditorFX (Lingua Libre). CC0.
+  https://commons.wikimedia.org/wiki/File:LL-Q1568_(hin)-EditorFX-%E0%A4%86%E0%A4%97.wav
+
+words/zh-hello.m4a
+  From "LL-Q9192 (cmn)-Bakerkobe-你好.wav" by Bakerkobe (Lingua Libre). CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-Bakerkobe-%E4%BD%A0%E5%A5%BD.wav
+
+words/zh-police.m4a
+  From "LL-Q9192 (cmn)-CanonNi-警察.wav" by CanonNi (Lingua Libre). CC0.
+  https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-CanonNi-%E8%AD%A6%E5%AF%9F.wav
+
+words/zh-fire.m4a
+  From "LL-Q9192 (cmn)-Fake estate-消防.wav" by Fake estate (Lingua Libre). CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:LL-Q9192_(cmn)-Fake_estate-%E6%B6%88%E9%98%B2.wav
+
+words/ko-hello.m4a
+  From "LL-Q9176 (kor)-Gaillon27-안녕하세요.wav" by Gaillon27 (Lingua Libre). CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:LL-Q9176_(kor)-Gaillon27-%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94.wav
+
+words/ko-police.m4a
+  From "LL-Q9176 (kor)-CHK2605-경찰.wav" by CHK2605 (Lingua Libre). CC0.
+  https://commons.wikimedia.org/wiki/File:LL-Q9176_(kor)-CHK2605-%EA%B2%BD%EC%B0%B0.wav
+
+words/mi-hello.m4a
+  From "LL-Q1860 (eng)-Pohewatanga-kia ora.wav" by Pohewatanga (Lingua Libre). CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Pohewatanga-kia_ora.wav
+
+words/af-hello.m4a
+  From "LL-Q14196 (afr)-Oesjaar-hallo.wav" by Oesjaar (Lingua Libre). CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:LL-Q14196_(afr)-Oesjaar-hallo.wav
+
+words/af-police.m4a
+  From "LL-Q14196 (afr)-Oesjaar-polisie.wav" by Oesjaar (Lingua Libre). CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:LL-Q14196_(afr)-Oesjaar-polisie.wav
+
+words/af-ambulance.m4a
+  From "LL-Q14196 (afr)-Oesjaar-ambulans.wav" by Oesjaar (Lingua Libre). CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:LL-Q14196_(afr)-Oesjaar-ambulans.wav
+
+words/ar-hello.m4a
+  From "Ar-أهلا.oga" by TwoThirty at English Wikibooks. Public domain.
+  https://commons.wikimedia.org/wiki/File:Ar-%D8%A3%D9%87%D9%84%D8%A7.oga
+
+words/ar-police.m4a
+  From "LL-Q13955 (ara)-Fjmustak-الشرطة.wav" by Fjmustak (Lingua Libre). CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-%D8%A7%D9%84%D8%B4%D8%B1%D8%B7%D8%A9.wav
