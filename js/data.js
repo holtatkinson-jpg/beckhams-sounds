@@ -637,6 +637,7 @@
           sounds: [
             snd('wail', 'Wail', '🌊', 'Weeee-ooooo', R.wailSlow),
             snd('horn', 'Air Horn', '📯', 'HOOONK!', R.airHorn),
+            snd('alert', 'Alert Tone', '📢', 'Beep-beep-beep... BEEEEP! (made up for this app)', tones([[740, 0.16], [0, 0.09], [740, 0.16], [0, 0.09], [740, 0.16], [0, 0.14], [988, 0.75], [0, 0.7]], { wave: 'triangle', lp: 4200 })),
           ],
         },
         police: {
