@@ -767,3 +767,125 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .beacon, .pin::after, .stage.playing .vehicle svg, .stage.playing .road { animation: none; }
 }
+
+/* ---------- Copy the Siren ---------- */
+.act-copy { background: rgba(53, 208, 127, 0.2); border-color: rgba(53, 208, 127, 0.75); }
+.act-paint { background: rgba(255, 122, 26, 0.24); border-color: rgba(255, 122, 26, 0.8); }
+.act-drive { background: rgba(255, 210, 63, 0.24); border-color: rgba(255, 210, 63, 0.85); }
+.copy-status { margin: 0; min-height: 2.7em; font-size: 22px; font-weight: 800; text-align: center; line-height: 1.35; }
+.copy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(100%, 560px); }
+.copy-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: min(24vh, 190px);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--c) 34%, #0c1c44);
+  border: 4px solid var(--c);
+  font-size: 22px;
+  font-weight: 900;
+  transition: transform 0.08s, background 0.08s, box-shadow 0.08s;
+}
+.copy-icon { font-size: 54px; line-height: 1.1; }
+.copy-pad.lit { background: var(--c); color: #0b1220; transform: scale(1.05); box-shadow: 0 0 36px var(--c); }
+.copy-pad.hint { animation: copyHint 0.3s ease-in-out 6 alternate; }
+.copy-grid.locked .copy-pad { pointer-events: none; }
+.copy-grid.shake { animation: shake 0.4s; }
+@keyframes copyHint { to { background: var(--c); color: #0b1220; } }
+
+/* ---------- Paint Shop ---------- */
+#paint .stage { flex: 1 1 170px; min-height: 170px; }
+.paint-opts { display: flex; flex-direction: column; gap: 10px; }
+.paint-row { display: flex; align-items: center; gap: 12px; }
+.paint-label { flex: 0 0 78px; font-size: 17px; font-weight: 900; color: var(--soft); }
+.paint-row .seg, .paint-row .swatches { flex: 1; }
+.paint-row .seg.small .seg-btn { padding: 0 12px; }
+.paint-row .swatches { gap: 6px; }
+.paint-row .swatch { width: 42px; height: 42px; }
+#paint-lights .seg-btn { padding: 0 8px; }
+.paint-text {
+  flex: 1;
+  max-width: 340px;
+  min-height: 50px;
+  padding: 0 14px;
+  border-radius: 16px;
+  border: 3px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.paint-text:focus { outline: none; border-color: var(--sun); }
+@media (min-width: 900px) and (orientation: landscape) {
+  #paint { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto; column-gap: 18px; }
+  #paint .sheet-top { grid-column: 1 / 3; }
+  #paint .stage { grid-column: 1; grid-row: 2; min-height: 200px; }
+  #paint .paint-opts { grid-column: 2; grid-row: 2 / 4; align-self: center; }
+  #paint .actions { grid-column: 1; grid-row: 3; }
+}
+
+/* ---------- Rescue Drive ---------- */
+.drive-body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.drive-setup { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; max-width: 760px; margin: 0 auto; }
+.drive-how { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.45; text-align: center; color: var(--soft); }
+.drive-how b { color: var(--ink); }
+.drive-preview { height: 124px; aspect-ratio: 404 / 196; }
+.drive-preview svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.drive-kinds { justify-content: center; }
+.drive-flags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.drive-flags.off { opacity: 0.45; }
+.flag-btn { width: 52px; height: 52px; padding: 0; border-radius: 16px; background: var(--card); border: 3px solid transparent; font-size: 28px; }
+.flag-btn.on { background: rgba(255, 210, 63, 0.2); border-color: var(--sun); }
+.drive-run { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; width: min(100%, 500px); margin: 0 auto; }
+.drive-hud { display: flex; align-items: center; gap: 10px; }
+.drive-chip { flex: 0 0 auto; min-width: 78px; padding: 8px 10px; border-radius: 999px; background: var(--card); font-size: 19px; font-weight: 900; text-align: center; }
+.drive-chip.low { background: var(--red); color: #fff; }
+.drive-bar { position: relative; flex: 1; height: 14px; margin: 0 24px 0 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
+.drive-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: var(--green); }
+.drive-bar b { position: absolute; left: 0; top: 50%; transform: translate(-50%, -55%) scaleX(-1); font-size: 24px; line-height: 1; }
+.drive-bar em { position: absolute; right: -24px; top: 50%; transform: translateY(-55%); font-style: normal; font-size: 20px; line-height: 1; }
+.drive-road { position: relative; flex: 1; min-height: 260px; border-radius: 22px; overflow: hidden; border: 2px solid var(--line); background: #2f8f4e; touch-action: none; }
+.drive-road canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.drive-banner {
+  position: absolute; left: 10px; right: 10px; top: 10px;
+  padding: 10px 12px; border-radius: 16px;
+  background: rgba(7, 18, 38, 0.86);
+  font-size: 19px; font-weight: 900; text-align: center;
+  transition: opacity 0.4s, transform 0.4s;
+  pointer-events: none;
+}
+.drive-banner.gone { opacity: 0; transform: translateY(-12px); }
+.drive-over { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(7, 18, 38, 0.62); }
+.drive-over[hidden] { display: none; }
+.drive-card { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(100%, 380px); padding: 18px; border-radius: 26px; background: #10254f; border: 2px solid var(--line); text-align: center; }
+.drive-card b { font-size: 28px; }
+.drive-card p { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.35; }
+.drive-card .drive-score { color: var(--sun); font-weight: 900; }
+.drive-big { font-size: 56px; line-height: 1; }
+.drive-ctl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.drive-key { min-height: 78px; border-radius: 22px; background: var(--card); border: 3px solid var(--line); font-size: 36px; font-weight: 900; touch-action: none; }
+.drive-key:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.22); }
+.drive-key.honk { background: rgba(255, 210, 63, 0.22); border-color: var(--sun); }
+.drive-key.nudge { animation: nudge 0.5s ease-in-out infinite; }
+@media (max-width: 640px) {
+  .copy-icon { font-size: 44px; }
+  .paint-label { flex-basis: 62px; font-size: 15px; }
+  .flag-btn { width: 44px; height: 44px; font-size: 24px; }
+  .drive-key { min-height: 66px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .drive-preview { height: 80px; }
+  .drive-key { min-height: 54px; }
+  .drive-road { min-height: 180px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-pad.hint, .copy-grid.shake, .drive-key.nudge { animation: none; }
+}

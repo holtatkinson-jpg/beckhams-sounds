@@ -14,7 +14,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 
@@ -32,7 +32,10 @@
       <button class="act act-fly" id="open-fly">✈️ Fly There</button>
       <button class="act act-find" id="open-find">🧭 Find It!</button>
       <button class="act play-pill" id="open-game">🎮 Guess the Siren</button>
+      <button class="act act-drive" id="open-drive">🚦 Rescue Drive</button>
+      <button class="act act-copy" id="open-copy">🧠 Copy the Siren</button>
       <button class="act make-pill" id="open-maker">🎛️ Siren Maker</button>
+      <button class="act act-paint" id="open-paint">🎨 Paint Shop</button>
       <button class="act" id="open-cards">📒 Cards</button>
       <button class="act" id="open-garage">⭐ My Garage</button>
     </nav>
@@ -152,6 +155,57 @@
     <div class="cards-grid" id="cards-grid"></div>
   </section>
 
+  <!-- COPY: remember the sirens and tap them back -->
+  <section id="copy" class="sheet" aria-hidden="true">
+    <header class="sheet-top">
+      <button class="pill back" data-close>⬅ Back</button>
+      <h2>🧠 Copy the Siren</h2>
+      <div class="passport" id="copy-best" aria-label="Best score"></div>
+    </header>
+    <div class="game-body" id="copy-body">
+      <p class="copy-status" id="copy-status"></p>
+      <div class="copy-grid" id="copy-grid"></div>
+      <button class="big-btn next" id="copy-start">▶ Start</button>
+    </div>
+  </section>
+
+  <!-- PAINT: design your own vehicle -->
+  <section id="paint" class="sheet" aria-hidden="true">
+    <header class="sheet-top">
+      <button class="pill back" data-close>⬅ Back</button>
+      <h2>🎨 Paint Shop</h2>
+      <button class="pill" id="paint-random">🎲 Surprise me</button>
+    </header>
+    <div class="stage" id="paint-stage">
+      <div class="vehicle" id="paint-vehicle"></div>
+      <div class="road"></div>
+    </div>
+    <div class="paint-opts">
+      <div class="paint-row"><span class="paint-label">Vehicle</span><div class="seg small" id="paint-kind"></div></div>
+      <div class="paint-row"><span class="paint-label">Body</span><div class="swatches" id="paint-body"></div></div>
+      <div class="paint-row"><span class="paint-label">Pattern</span><div class="seg small" id="paint-pattern"></div></div>
+      <div class="paint-row"><span class="paint-label">Stripes</span><div class="swatches" id="paint-band"></div></div>
+      <div class="paint-row"><span class="paint-label">Lights</span><div class="seg small" id="paint-lights"></div></div>
+      <div class="paint-row"><label class="paint-label" for="paint-text">Words</label><input id="paint-text" class="paint-text" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BECKHAM"></div>
+      <div class="paint-row"><span class="paint-label">Sound</span><div class="seg small" id="paint-sound"></div></div>
+    </div>
+    <div class="actions">
+      <button class="big-btn next" id="paint-play">▶ Play</button>
+      <button class="big-btn drive" id="paint-drive">🏁 Drive By!</button>
+      <button class="big-btn save" id="paint-save">⭐ Save to Garage</button>
+    </div>
+  </section>
+
+  <!-- DRIVE: steer to the rescue -->
+  <section id="drive" class="sheet" aria-hidden="true">
+    <header class="sheet-top">
+      <button class="pill back" data-close>⬅ Back</button>
+      <h2>🚦 Rescue Drive</h2>
+      <div class="passport" id="drive-best" aria-label="Rescues finished"></div>
+    </header>
+    <div class="drive-body" id="drive-body"></div>
+  </section>
+
   <!-- CREDITS: for grown-ups -->
   <section id="credits" class="sheet" aria-hidden="true">
     <header class="sheet-top">
@@ -170,7 +224,8 @@
   <script src="js/word-credits.js?v=13"></script>
   <script src="js/sirens.js?v=8"></script>
   <script src="js/vehicles.js?v=8"></script>
-  <script src="js/app.js?v=12"></script>
+  <script src="js/app.js?v=13"></script>
   <script src="js/explore.js?v=12"></script>
+  <script src="js/play.js?v=1"></script>
 </body>
 </html>

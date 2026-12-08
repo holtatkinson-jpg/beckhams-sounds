@@ -11,9 +11,11 @@
         visited: s.visited || [], favs: s.favs || [], trophies: s.trophies || 0,
         custom: s.custom || [], customSeq: s.customSeq || 0, maker: s.maker || null,
         home: s.home || 'us', flown: s.flown || {}, missions: s.missions || {}, heard: s.heard || {}, found: s.found || {},
+        painted: s.painted || [], paintSeq: s.paintSeq || 0, paint: s.paint || null, copyBest: s.copyBest || 0, driveWins: s.driveWins || 0, driveStars: s.driveStars || 0,
       };
     } catch (e) {
-      return { visited: [], favs: [], trophies: 0, custom: [], customSeq: 0, maker: null, home: 'us', flown: {}, missions: {}, heard: {}, found: {} };
+      return { visited: [], favs: [], trophies: 0, custom: [], customSeq: 0, maker: null, home: 'us', flown: {}, missions: {}, heard: {}, found: {},
+        painted: [], paintSeq: 0, paint: null, copyBest: 0, driveWins: 0, driveStars: 0 };
     }
   })();
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} };
@@ -23,13 +25,14 @@
   function findSound(key) {
     const [cid, sid, nid] = key.split('/');
     if (cid === 'my') return findCustom(nid);
+    if (hooks.find[cid]) return hooks.find[cid](nid); // vehicles from the Paint Shop (play.js)
     const c = byId[cid], svc = c && c.services[sid];
     const sound = svc && svc.sounds.find(s => s.id === nid);
     return sound ? { c, sid, svc, sound } : null;
   }
 
   // other features (explore.js) plug in here
-  const hooks = { paint: [], close: [] };
+  const hooks = { paint: [], close: [], find: {} };
   let intercept = null; // lets a mission or a flight take over what tapping a country does
   function chooseCountry(c) {
     if (intercept && intercept(c)) return;
@@ -64,7 +67,7 @@
       if (playingKey === key) { playingKey = null; endDrive(); paintPlaying(); }
     });
     playingKey = key;
-    if (hit.c.id !== 'my' && !state.heard[key]) { state.heard[key] = 1; save(); }
+    if (byId[hit.c.id] && !state.heard[key]) { state.heard[key] = 1; save(); }
     paintPlaying();
   }
 
@@ -113,6 +116,10 @@
       if (key.startsWith('my/')) { // a siren he made himself: taking it out deletes it
         if (playingKey === key) Sirens.stop();
         state.custom = state.custom.filter(m => `my/${m.kind}/${m.id}` !== key);
+      }
+      if (key.startsWith('paint/')) { // a vehicle he painted himself: same
+        if (playingKey === key) Sirens.stop();
+        state.painted = state.painted.filter(p => `paint/${p.kind}/${p.id}` !== key);
       }
     } else { state.favs.push(key); toast('⭐ Parked in your garage!'); }
     save();
@@ -834,9 +841,9 @@
     return { start, answer, next, paint };
   })();
 
-  // what explore.js (Missions, Fly There, Country Cards) is allowed to use
+  // what explore.js and play.js are allowed to use
   window.App = {
-    state, save, toast, byId, keyOf, playKey, driveBy, openSheet, closeSheet, hooks, Globe,
+    state, save, toast, byId, keyOf, playKey, driveBy, openSheet, closeSheet, hooks, Globe, findSound, renderGarage,
     setIntercept: fn => { intercept = fn; },
     stopDrive: endDrive,
   };
