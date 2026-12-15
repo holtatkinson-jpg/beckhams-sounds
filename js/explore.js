@@ -250,14 +250,14 @@
       m = { c, sid, svc: c.services[sid], story: pick(STORIES[sid]), mistakes: 0, step: 'find', hints: 0 };
       Globe.zoomOut();
       Globe.hold(true); // no slow spinning while he is searching
-      showBar(`🚨 <b>${m.story} in ${c.capital}!</b> Find ${c.flag} ${c.name} on the globe.`, '💡 Hint', true);
+      showBar(`📻 <b>Calling Beckham 911!</b> ${m.story} in ${c.capital}. Find ${c.flag} ${c.name} on the globe. Over!`, '💡 Hint', true);
       App.setIntercept(found => { tapped(found); return true; });
     }
 
     function hint() {
       if (!m || m.step !== 'find') return;
       m.hints++;
-      toast(`💡 ${The(m.c)} is in ${m.c.continent}`);
+      toast(`📻 Dispatch: ${the(m.c)} is in ${m.c.continent}. Over!`);
       Globe.goTo(m.c.pin, 2.2, 900);
       const pin = document.querySelector(`.pin[data-country="${m.c.id}"]`);
       if (pin && m.hints > 1) { pin.classList.add('nudge'); setTimeout(() => pin.classList.remove('nudge'), 3000); }
@@ -265,12 +265,12 @@
 
     function tapped(c) {
       if (!m || m.step !== 'find') return;
-      if (c !== m.c) { m.mistakes++; return toast(`That is ${c.flag} ${c.name}. Keep looking!`); }
+      if (c !== m.c) { m.mistakes++; return toast(`📻 Negative, that is ${c.flag} ${c.name}. Keep looking!`); }
       m.step = 'call';
       Globe.hold(false);
       hideBar();
       App.setIntercept(() => true); // ignore taps while the globe flies in
-      toast(`✅ You found ${the(c)}!`);
+      toast(`✅ Copy that! You found ${the(c)}.`);
       const mine = m;
       const open = () => {
         if (m !== mine || mine.opened) return;
@@ -304,7 +304,7 @@
       } else if (m.step === 'send') {
         m.options = VEHICLES.map(([id, icon, label]) => ({ icon, label, right: id === sid }));
         body.innerHTML = `${head()}
-          <p class="prompt">📞 ${svc.call} is ringing! Who should go?</p>
+          <p class="prompt">📞 ${svc.call} is ringing! Dispatcher Beckham, who do we send?</p>
           <div class="choices">${choices()}</div>
           <div class="game-foot"><p class="verdict" id="m-verdict"></p></div>`;
       } else if (m.step === 'go') {
@@ -317,7 +317,7 @@
           <div class="big">🏅</div>
           <div class="stars">${[0, 1, 2].map(i => `<span class="${i < stars ? '' : 'off'}">⭐</span>`).join('')}</div>
           <h3>Mission complete!</h3>
-          <p>${c.flag} ${HERO[sid]} in ${c.capital} saved the day.${m.first ? `<br>🚨 New sticker for ${the(c)}!` : ''}</p>
+          <p>${c.flag} ${HERO[sid]} in ${c.capital} saved the day.<br>📻 Great work, Beckham. Over and out!${m.first ? `<br>🚨 New sticker for ${the(c)}!` : ''}</p>
           <button class="big-btn drive" id="mission-next">🚨 Next mission</button>
         </div>`;
       }
@@ -331,12 +331,12 @@
       if (!m.options[i].right) {
         m.mistakes++;
         el.classList.add('wrong'); el.disabled = true;
-        $('#m-verdict').textContent = m.step === 'call' ? 'Not that number. Try again!' : 'Not quite. Who helps with this?';
+        $('#m-verdict').textContent = m.step === 'call' ? '📻 Negative. Try another number!' : '📻 Negative. Which crew helps with this?';
         return;
       }
       el.classList.add('right');
       m.locked = true;
-      $('#m-verdict').textContent = m.step === 'call' ? `🎉 Yes! In ${the(m.c)} you call ${m.svc.call}.` : '🎉 That is the right team!';
+      $('#m-verdict').textContent = m.step === 'call' ? `🎉 Copy that! In ${the(m.c)} you call ${m.svc.call}.` : '🎉 Roger that! The right crew is on the way.';
       timer = setTimeout(() => { m.locked = false; m.options = null; m.step = m.step === 'call' ? 'send' : 'go'; render(); }, 1300);
     }
 

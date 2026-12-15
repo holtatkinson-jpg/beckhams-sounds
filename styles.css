@@ -1017,6 +1017,10 @@ h1 {
 }
 .act-mission:active { box-shadow: 0 1px 0 var(--engine-dark); }
 
+/* the dispatch call over the globe is longer than the old hint, so it may wrap on a phone */
+.hint { width: max-content; max-width: 100%; border-radius: 24px; white-space: normal; text-align: center; text-wrap: balance; }
+.hint b { font-weight: 900; color: var(--sun); }
+
 @media (max-width: 640px) {
   .top-right { justify-content: space-between; gap: 8px; }
   .top-right .passport { padding: 0 12px; font-size: 16px; }
