@@ -14,6 +14,30 @@
       if (!AC) return;
       if (!ctx) ctx = new AC();
       if (ctx.state === 'suspended') ctx.resume();
+      loadHorn();
+    }
+    // the horn is a real one: a blast cut from the recording of a Toronto fire truck's air horn
+    const HORN = { file: 'audio/canada-fire-air-horn.m4a', from: 8.77, len: 0.96 };
+    let hornBuf = null, hornAsked = false;
+    function loadHorn() {
+      if (hornAsked || !ctx) return;
+      hornAsked = true;
+      fetch(HORN.file).then(r => r.arrayBuffer())
+        .then(data => new Promise((ok, no) => ctx.decodeAudioData(data, ok, no)))
+        .then(buf => { hornBuf = buf; })
+        .catch(() => { hornAsked = false; });
+    }
+    function honk() {
+      if (!ctx || ctx.state !== 'running') return;
+      if (!hornBuf) { note('sawtooth', 233, 233, 0.38, 0.14); note('sawtooth', 294, 294, 0.38, 0.12); return; } // until it has loaded
+      const t = ctx.currentTime, src = ctx.createBufferSource(), vol = ctx.createGain();
+      src.buffer = hornBuf;
+      vol.gain.setValueAtTime(0, t);
+      vol.gain.linearRampToValueAtTime(0.95, t + 0.03);
+      vol.gain.setValueAtTime(0.95, t + HORN.len - 0.1);
+      vol.gain.linearRampToValueAtTime(0, t + HORN.len);
+      src.connect(vol); vol.connect(ctx.destination);
+      src.start(t, HORN.from, HORN.len + 0.05);
     }
     // one note: a pitch that can slide, with a quick fade in and out
     function note(type, f0, f1, len, gain, delay = 0) {
@@ -33,10 +57,15 @@
     }
     return {
       unlock,
-      honk: () => { note('sawtooth', 233, 233, 0.38, 0.14); note('sawtooth', 294, 294, 0.38, 0.12); },
+      honk,
       ding: () => { note('sine', 1320, 1320, 0.09, 0.2); note('sine', 1760, 1760, 0.22, 0.2, 0.08); },
       bonk: () => note('triangle', 170, 55, 0.28, 0.4),
       buzz: () => note('sawtooth', 120, 90, 0.45, 0.16),
+      tick: () => note('triangle', 300, 240, 0.07, 0.14),
+      splash: () => { note('sine', 520, 140, 0.3, 0.22); note('triangle', 900, 300, 0.18, 0.1, 0.03); },
+      zoom: () => { note('square', 260, 1040, 0.4, 0.06); note('sine', 520, 1560, 0.4, 0.14, 0.05); },
+      screech: () => note('sawtooth', 1500, 1100, 0.32, 0.06),
+      drop: () => { note('sine', 880, 440, 0.16, 0.18, 0.1); note('sine', 660, 300, 0.22, 0.16, 0.24); },
       win: () => [523, 659, 784, 1047].forEach((f, i) => note('triangle', f, f, i === 3 ? 0.45 : 0.16, 0.24, i * 0.14)),
     };
   })();
@@ -296,28 +325,45 @@
     const SEG = 0.05;       // the road is drawn in slices this long
     const VIEW = 2.7;       // how far ahead he can see
     const NEAR = 0.07;      // nothing closer to the camera than this is drawn
-    const SHOULDER = 2.15;  // half the width of the tarmac, in lanes (the three lanes end at 1.5)
+    const FLAT = { slick: 1, hole: 1, boost: 1 }; // things lying flat on the road
 
     // Four levels. Each has its own place, traffic and rules:
     //   rows/speed/slack/spare  how long the road is, how fast we go and how kind the clock is
     //   trucks/cones/twoCars/twoCones/runs  what is in the way (runs = roadworks that go on for two rows)
     //   deaf   share of cars with headphones on, who only move when honked at
     //   react  how far ahead cars notice the siren;  bump = seconds lost in a crash;  bend = how twisty
+    //   flow   how fast the traffic drives along, as a share of our own speed
+    //   horn   seconds the horn takes to be ready again after a honk
+    //   lanes  how wide the road is;  extra = chance of one more car on a row of a wide road
+    //   block  what the roadblocks look like;  slick/holes/boost = chance of a puddle, pothole or boost arrows per row
+    //   cross  who crosses the road: how often, how fast (lanes a second), [picture, height] and whether they get a zebra crossing
     const LEVELS = [
       { id: 'easy', name: 'Easy', icon: '🌻', place: 'Sunny Farm Road',
-        rows: 14, speed: 0.4, slack: 1.5, spare: 6, trucks: 0.06, cones: 0.3, twoCars: 0.15, twoCones: 0, runs: 0, deaf: 0, react: 0.7, bump: 1.2, bend: 0.006,
+        rows: 14, speed: 0.4, slack: 1.5, spare: 6, trucks: 0.06, cones: 0.3, twoCars: 0.15, twoCones: 0, runs: 0, deaf: 0, react: 0.7, bump: 1.2, bend: 0.006, flow: 0.25, horn: 1.5,
+        lanes: 3, extra: 0, block: ['🎃'], slick: 0.1, slickRGB: '110,78,46', holes: 0, boost: 0.12,
+        cross: { chance: 0.22, sp: 0.7, who: [['🐄', 0.9], ['🐑', 0.65], ['🦆', 0.45], ['🐓', 0.45]] },
+        tip: 'Cows, sheep and ducks wander across. Mind the pumpkins and the mud!',
         sky: ['#3d9bf0', '#c9ecff'], ground: ['#3fae5a', '#37a152'], road: ['#5b6573', '#566070'], kerb: ['#f7f9fc', '#e0262b'],
         line: 'rgba(255,255,255,0.85)', haze: '201,236,255', dark: 0, sideGap: 0.2 },
       { id: 'medium', name: 'Medium', icon: '🏘️', place: 'Busy Town',
-        rows: 20, speed: 0.5, slack: 1.32, spare: 5, trucks: 0.1, cones: 0.34, twoCars: 0.4, twoCones: 0.25, runs: 0, deaf: 0, react: 0.62, bump: 1.3, bend: 0.01,
+        rows: 20, speed: 0.5, slack: 1.32, spare: 5, trucks: 0.1, cones: 0.34, twoCars: 0.4, twoCones: 0.25, runs: 0, deaf: 0, react: 0.62, bump: 1.3, bend: 0.01, flow: 0.28, horn: 2.2,
+        lanes: 3, extra: 0, block: ['🚧', '🗑️'], slick: 0.05, slickRGB: '120,170,230', holes: 0.1, boost: 0.1,
+        cross: { chance: 0.22, sp: 0.85, zebra: true, who: [['🚶', 0.85], ['🚶‍♀️', 0.85], ['🐕', 0.5]] },
+        tip: 'People use the zebra crossings. Mind the bins, cones and potholes!',
         sky: ['#e9793f', '#ffe2a8'], ground: ['#86b35c', '#7ca953'], road: ['#565d69', '#515864'], kerb: ['#f7f9fc', '#b9c2d0'],
         line: 'rgba(255,255,255,0.85)', haze: '255,226,168', dark: 0, sideGap: 0.15 },
       { id: 'hard', name: 'Hard', icon: '🌃', place: 'Big City at Night',
-        rows: 26, speed: 0.6, slack: 1.22, spare: 4, trucks: 0.12, cones: 0.36, twoCars: 0.45, twoCones: 0.45, runs: 0.3, deaf: 0.15, react: 0.6, bump: 1.4, bend: 0.014,
+        rows: 26, speed: 0.6, slack: 1.22, spare: 4, trucks: 0.12, cones: 0.36, twoCars: 0.45, twoCones: 0.45, runs: 0.3, deaf: 0.15, react: 0.6, bump: 1.4, bend: 0.014, flow: 0.3, horn: 3,
+        lanes: 4, extra: 0.45, block: ['🚧', '🛢️'], slick: 0.1, slickRGB: '120,90,200', holes: 0.12, boost: 0.1,
+        cross: { chance: 0.24, sp: 1.15, zebra: true, who: [['🚶', 0.85], ['🚶‍♀️', 0.85], ['🏃', 0.85]] },
+        tip: 'Four lanes of night traffic, people crossing, barrels, potholes and oil.',
         sky: ['#070b1f', '#2a1f5c'], ground: ['#1b2338', '#182033'], road: ['#2c313c', '#292e38'], kerb: ['#ffd23f', '#3a4150'],
         line: 'rgba(255,255,255,0.7)', haze: '42,31,92', dark: 0.5, sideGap: 0.14, lamps: 0.4 },
       { id: 'real', name: 'REAL LIFE', icon: '🌧️', place: 'Rainy Motorway',
-        rows: 32, speed: 0.68, slack: 1.12, spare: 3, trucks: 0.14, cones: 0.34, twoCars: 0.5, twoCones: 0.5, runs: 0.4, deaf: 0.35, react: 0.5, bump: 1.6, bend: 0.011,
+        rows: 32, speed: 0.68, slack: 1.12, spare: 3, trucks: 0.14, cones: 0.34, twoCars: 0.5, twoCones: 0.5, runs: 0.4, deaf: 0.35, react: 0.5, bump: 1.6, bend: 0.011, flow: 0.34, horn: 3.5,
+        lanes: 4, extra: 0.55, block: ['🚧'], slick: 0.18, slickRGB: '120,170,230', holes: 0.08, boost: 0.08,
+        cross: { chance: 0.14, sp: 1.8, who: [['🦌', 0.95]] },
+        tip: 'Four fast lanes in the rain: deep puddles, roadworks and leaping deer!',
         sky: ['#2b3442', '#7d8a99'], ground: ['#34463c', '#2f4037'], road: ['#3a3f47', '#373c44'], kerb: ['#e8ecf2', '#e8ecf2'],
         line: 'rgba(255,255,255,0.8)', haze: '125,138,153', dark: 0.35, sideGap: 0.16, lamps: 0.6, rain: true, rail: true },
     ];
@@ -333,10 +379,21 @@
     function chosen() {
       if (sel.kind === 'mine') {
         const hit = findSound(PLIVE);
-        return { kind: hit.sid, livery: hit.svc.livery, sound: hit.sound, name: hit.sound.name };
+        return { kind: hit.sid, livery: hit.svc.livery, sound: realSiren(hit.svc, hit.sid, hit.sound), name: hit.sound.name };
       }
       const c = byId[sel.c], svc = c.services[sel.kind];
-      return { kind: sel.kind, livery: svc.livery, sound: svc.sounds.find(s => !s.once) || svc.sounds[0], name: `${c.flag} ${svc.label}` };
+      return { kind: sel.kind, livery: svc.livery, sound: realSiren(svc, sel.kind), name: `${c.flag} ${svc.label}` };
+    }
+    // The drive always plays a real recording: the crew's own siren if they have one (not a horn or a
+    // drive-past clip), else a recorded siren of the same sort (wail or two-tone) from another country.
+    const BORROW = { fire: { sweep: ['us', 'wail'], tones: ['de', 'air'] }, police: { sweep: ['si', 'wail'], tones: ['de', 'city'] }, ems: { sweep: ['au', 'wail'], tones: ['fr', 'samu'] } };
+    const sirenClip = s => s && s.file && !/pass|arriv|horn|postbus/.test(s.id + s.file);
+    function realSiren(svc, kind, first) {
+      const own = [first].concat(svc.sounds.filter(s => !s.once), svc.sounds).find(sirenClip);
+      if (own) return own;
+      const like = svc.sounds.find(s => !s.once) || svc.sounds[0];
+      const [cid, sid] = (BORROW[kind] || BORROW.fire)[like.layers && like.layers[0].type === 'tones' ? 'tones' : 'sweep'];
+      return byId[cid].services[kind in BORROW ? kind : 'fire'].sounds.find(s => s.id === sid) || like;
     }
     function best() { $('#drive-best').innerHTML = `🏅 <span>${state.driveWins} rescue${state.driveWins === 1 ? '' : 's'}</span>`; }
     const medals = n => '⭐'.repeat(n) + (n < 3 ? `<i>${'⭐'.repeat(3 - n)}</i>` : '');
@@ -355,7 +412,8 @@
       const kinds = KINDS.concat(mineOK() ? [['mine', '🎨 Mine']] : []);
       body().innerHTML = `
         <div class="drive-setup">
-          <p class="drive-how">Steer <b>◀ ▶</b> around the roadworks, honk <b>📯</b> at sleepy trucks, grab the <b>⭐</b> and beat the clock!</p>
+          <p class="drive-how">Steer <b>◀ ▶</b> round whatever is in the way. Honk <b>📯</b> at sleepy trucks and anyone crossing (the horn needs a rest after each honk). Grab the <b>⭐</b> and the yellow <b>boost arrows</b>. Every bump costs a ⭐!</p>
+          <p class="drive-how drive-tip">${L.icon} <b>${L.place}:</b> ${L.tip}</p>
           <div class="drive-levels">${LEVELS.map((l, i) => {
             const open = unlocked(i), won = state.driveLv[l.id] || 0;
             return `<button class="drive-lv lv-${l.id}${l === L ? ' on' : ''}" data-dl="${l.id}"${open ? '' : ' disabled'}>
@@ -374,32 +432,59 @@
 
     // ----- building a road full of traffic -----
     function build(L) {
-      const ents = [];
-      let stars = 0, works = -1; // works: a lane still coned off from the row before
+      const N = L.lanes, ents = [];
+      const all = Array.from({ length: N }, (_, i) => i);
+      const coned = all.map(() => []);                 // where the roadblocks are in each lane
+      const span = L.flow * VIEW / (1 - L.flow) + 0.2; // how far a vehicle drives while he can see it
+      // traffic drives along at L.flow of our speed, so it starts nearer and we catch it up at d
+      const rolling = (e, d) => ents.push({ ...e, d: d * (1 - L.flow), v: L.flow });
+      const car = (lane, d) => rolling({ type: 'car', lane, colour: pick(CAR_COLOURS), asleep: Math.random() < L.deaf }, d);
+      const cones = (lane, d, ch) => { ents.push({ type: 'cones', lane, d, ch }); coned[lane].push(d); };
+      // lanes with no roadblocks in the stretch a vehicle will drive through on its way to d
+      const clear = (lanes, d) => lanes.filter(l => !coned[l].some(c => c > d - span && c < d + 0.1));
+      let stars = 0, works = -1, block = '', crossed = -9; // works: a lane still blocked from the row before
       for (let i = 0; i < L.rows; i++) {
         const d = 1.6 + i * GAP;
-        const lanes = [0, 1, 2].sort(() => Math.random() - 0.5);
+        const lanes = all.slice().sort(() => Math.random() - 0.5);
         const r = Math.random();
+        const used = new Set(); // lanes with something in them on this row
         let closed = -1;
         if (works >= 0) {
-          ents.push({ type: 'cones', lane: works, d });
-          const other = lanes.find(l => l !== works);
-          if (Math.random() < 0.5) ents.push({ type: 'car', lane: other, d, colour: pick(CAR_COLOURS), to: other === 0 ? -0.7 : other === 2 ? 2.7 : works === 0 ? 2.7 : -0.7, asleep: Math.random() < L.deaf });
+          cones(works, d, block); used.add(works);
+          const other = clear(lanes.filter(l => l !== works), d)[0];
+          if (other !== undefined && Math.random() < 0.5) { car(other, d); used.add(other); }
           works = -1;
         } else if (i % 5 === 3 || r < L.trucks) {
-          ents.push({ type: 'truck', lane: lanes[0], d, asleep: true, colour: pick(['#8d99ae', '#c98b4d', '#5b8e7d']) });
+          const lane = clear(lanes, d)[0] ?? lanes[0];
+          rolling({ type: 'truck', lane, asleep: true, colour: pick(['#8d99ae', '#c98b4d', '#5b8e7d']) }, d); used.add(lane);
         } else if (r < L.trucks + L.cones) {
-          ents.push({ type: 'cones', lane: lanes[0], d });
-          if (Math.random() < L.twoCones) ents.push({ type: 'cones', lane: lanes[1], d });
-          else if (Math.random() < L.runs && i < L.rows - 1) { works = lanes[0]; ents.push({ type: 'cones', lane: works, d: d + GAP / 2 }); closed = works; }
+          block = pick(L.block);
+          cones(lanes[0], d, block); used.add(lanes[0]);
+          if (Math.random() < L.twoCones) { cones(lanes[1], d, block); used.add(lanes[1]); }
+          else if (Math.random() < L.runs && i < L.rows - 1) { works = lanes[0]; cones(works, d + GAP / 2, block); closed = works; }
         } else if (r < 0.9) {
-          const where = Math.random() < L.twoCars ? [0, 2] : [lanes[0]];
-          where.forEach(lane => ents.push({ type: 'car', lane, d, colour: pick(CAR_COLOURS), asleep: Math.random() < L.deaf,
-            to: lane === 0 ? -0.7 : lane === 2 ? 2.7 : pick([-0.7, 2.7]) }));
+          const free = clear(lanes, d);
+          const where = Math.random() < L.twoCars && free.length > 1 ? free.slice(0, 2) : [free[0] ?? lanes[0]];
+          where.forEach(lane => { car(lane, d); used.add(lane); });
         }
-        if (Math.random() < 0.65) {
-          const free = [0, 1, 2].filter(l => l !== closed);
-          ents.push({ type: 'star', lane: pick(free), d: d + GAP / 2 }); stars++;
+        // a wide road is busier: one more car, as long as a lane stays empty
+        if (Math.random() < L.extra && used.size < N - 1) {
+          const lane = clear(lanes.filter(l => !used.has(l)), d)[0];
+          if (lane !== undefined) car(lane, d);
+        }
+        // half a row on: a star, and sometimes a puddle, a pothole or boost arrows in another lane
+        const free = all.filter(l => l !== closed).sort(() => Math.random() - 0.5);
+        if (Math.random() < 0.65) { ents.push({ type: 'star', lane: free.pop(), d: d + GAP / 2 }); stars++; }
+        const f = Math.random();
+        const flat = f < L.slick ? 'slick' : f < L.slick + L.holes ? 'hole' : f < L.slick + L.holes + L.boost ? 'boost' : '';
+        if (flat && i > 0 && free.length) ents.push({ type: flat, lane: free.pop(), d: d + GAP / 2 });
+        // now and then somebody crosses the road just past the row
+        if (i > 1 && i < L.rows - 1 && i - crossed > 2 && Math.random() < L.cross.chance) {
+          crossed = i;
+          const dir = pick([-1, 1]), [ch, h] = pick(L.cross.who);
+          const reach = 0.9 + Math.random() * N; // how many lanes across they will be as we arrive
+          ents.push({ type: 'walker', d: d + GAP * 0.25, lane: dir > 0 ? -1.35 : N + 0.35, dir, ch, h, sp: L.cross.sp, zebra: !!L.cross.zebra,
+            at: Math.min(2.4, L.speed * reach / L.cross.sp) });
         }
       }
       const total = 1.6 + L.rows * GAP + 0.6;
@@ -410,7 +495,7 @@
       quit();
       const v = chosen(), L = current(), road = build(L);
       const mission = pick(MISSIONS[v.kind]);
-      run = { ...road, L, art: art(L), v, mission, dist: 0, lane: 1, x: 1, left: road.time, got: 0, bump: 0, banner: 3.4, honkT: 0, on: true, t: 0, hud: '', bg: 0, bendNow: 0 };
+      run = { ...road, L, art: art(L), v, mission, dist: 0, lane: 1, x: 1, boost: 0, slip: 0, left: road.time, got: 0, bump: 0, banner: 3.4, honkT: 0, lostT: 0, horn: 0, cd: '', on: true, t: 0, hud: '', bg: 0, bendNow: 0 };
       body().innerHTML = `
         <div class="drive-run">
           <div class="drive-hud">
@@ -460,18 +545,37 @@
     }
 
     // ----- controls -----
-    function steer(by) { if (run && run.on) run.lane = clamp(run.lane + by, 0, 2); }
+    function steer(by) { if (run && run.on) run.lane = clamp(run.lane + by, 0, run.L.lanes - 1); }
     function honk() {
       if (!run || !run.on) return;
+      if (run.horn > 0) return Fx.tick(); // still getting its breath back
       Fx.honk();
       run.honkT = 0.35;
+      run.horn = run.L.horn;
       for (const e of run.ents) {
         const ahead = e.d - run.dist;
+        // anyone crossing hurries up; anyone still at the kerb waits for us to go by
+        if (e.type === 'walker') { if (ahead > -0.05 && ahead < 1.5 && !e.done) { if (e.walking) e.hurry = true; else e.wait = true; } continue; }
         if (e.asleep && ahead > -0.05 && ahead < 1.05) {
           e.asleep = false; e.wake = 0.25;
-          if (e.type === 'truck') e.to = e.lane === 0 ? -0.7 : e.lane === 2 ? 2.7 : (run.x < 1 ? 2.7 : -0.7);
         }
       }
+    }
+
+    // a driver heads for the hard shoulder, away from us (or the nearer one if we are right behind)
+    function pullOver(e) {
+      if (e.moving) return;
+      e.moving = true; e.asleep = false; e.go = undefined;
+      const N = run.L.lanes, side = Math.abs(run.lane - e.lane) > 0.3 ? e.lane - run.lane : e.lane - (N - 1) / 2 - 0.01;
+      e.to = side < 0 ? -0.7 : N - 0.3;
+    }
+    // is there room for vehicle e in this lane: no roadworks just ahead, nobody alongside
+    function roomIn(lane, e) {
+      const r = run;
+      if (Math.abs(r.lane - lane) < 0.5 && Math.abs(r.dist - e.d) < 0.4) return false;
+      return !r.ents.some(o => o !== e && !o.gone && (o.type === 'cones'
+        ? o.lane === lane && o.d - e.d > -0.15 && o.d - e.d < 0.65
+        : o.v !== undefined && Math.abs((o.go ?? o.lane) - lane) < 0.6 && Math.abs(o.d - e.d) < 0.34));
     }
 
     // ----- one tick of the game -----
@@ -480,8 +584,12 @@
       r.t += dt;
       r.bump = Math.max(0, r.bump - dt);
       r.honkT = Math.max(0, r.honkT - dt);
+      r.lostT = Math.max(0, r.lostT - dt);
+      r.horn = Math.max(0, r.horn - dt);
+      r.boost = Math.max(0, r.boost - dt);
+      r.slip = Math.max(0, r.slip - dt);
       r.banner = Math.max(0, r.banner - dt);
-      const v = r.speed * (r.bump > 0 ? 0.25 : 1);
+      const v = r.speed * (r.bump > 0 ? 0.25 : r.boost > 0 ? 1.7 : 1);
       r.dist += v * dt;
       r.left -= dt;
       r.x += (r.lane - r.x) * Math.min(1, dt * 13);
@@ -489,31 +597,83 @@
       r.bendNow = L.bend * (0.65 * Math.sin(r.dist * 0.8) + 0.35 * Math.sin(r.dist * 1.9 + 1));
       r.bg += r.bendNow * K * K * v * dt;
 
+      const N = L.lanes;
+      // a bump slows us right down and costs a star
+      const crash = (k = 1) => {
+        r.bump = L.bump * k; r.boost = 0;
+        if (r.got > 0) { r.got--; r.lostT = 1.1; Fx.drop(); }
+      };
       let sleepy = false;
+      for (const e of r.ents) if (e.v !== undefined) e.d += r.speed * e.v * dt; // the traffic drives along too
       for (const e of r.ents) {
         const ahead = e.d - r.dist;
-        if (ahead > VIEW || ahead < -0.5 || e.gone) continue;
-        if (e.type === 'car' && !e.asleep && !e.moving && ahead < L.react) e.moving = true; // they hear the siren and pull over
-        if (e.wake !== undefined) { e.wake -= dt; if (e.wake <= 0) e.moving = true; }
-        if (e.moving) e.lane += Math.sign(e.to - e.lane) * Math.min(Math.abs(e.to - e.lane), dt * 3.4);
+        if (ahead > VIEW + 0.2 || ahead < -0.5 || e.gone) continue;
+        if (e.type === 'walker') {
+          // people and animals wait at the side, then set off so they are in the road as we arrive
+          if (!e.walking && !e.wait && !e.done && ahead < e.at) e.walking = true;
+          if (e.walking) {
+            e.lane += e.dir * e.sp * (e.hurry ? 2.6 : 1) * dt;
+            if (e.dir > 0 ? e.lane >= N + 0.35 : e.lane <= -1.35) { e.walking = false; e.done = true; }
+          }
+          const inRoad = e.lane > -0.75 && e.lane < N - 0.25;
+          if (inRoad && !e.hurry && ahead > 0 && ahead < 1.3) sleepy = true;
+          if (!e.hit && inRoad && Math.abs(e.lane - r.x) < 0.5 && Math.abs(ahead) < 0.09) {
+            e.hit = true; e.hurry = true; e.walking = !e.done; // we brake hard and they scurry out of the way
+            crash(); Fx.screech();
+          }
+          continue;
+        }
+        if (e.type === 'car' && !e.asleep && !e.moving && ahead < L.react) pullOver(e); // they hear the siren and pull over
+        if (e.wake !== undefined) { e.wake -= dt; if (e.wake <= 0) pullOver(e); }
+        if (e.moving) {
+          e.lane += Math.sign(e.to - e.lane) * Math.min(Math.abs(e.to - e.lane), dt * 3.4);
+          e.v += (L.flow * 0.3 - e.v) * Math.min(1, dt * 2); // and slow right down on the shoulder
+        } else if (e.v !== undefined) {
+          // steer round roadworks ahead: into a free lane, else onto the shoulder, else stop behind them
+          const lane = Math.round(e.lane);
+          if (e.go === undefined && e.v > 0 && r.ents.some(c => c.type === 'cones' && c.lane === lane && c.d - e.d > 0 && c.d - e.d < 0.45)) {
+            const free = [lane - 1, lane + 1].filter(l => l >= 0 && l < N && roomIn(l, e));
+            if (free.length) e.go = pick(free); else if (lane === 0 || lane === N - 1) pullOver(e); else e.v = 0;
+          }
+          if (e.go !== undefined) {
+            e.lane += Math.sign(e.go - e.lane) * Math.min(Math.abs(e.go - e.lane), dt * 2.4);
+            if (e.lane === e.go) e.go = undefined;
+          }
+        }
         if (e.asleep && ahead > 0 && ahead < 1.05) sleepy = true;
         if (e.hit) continue;
-        const reach = e.type === 'truck' ? 0.2 : e.type === 'star' ? 0.14 : e.type === 'cones' ? 0.11 : 0.15;
-        if (Math.abs(e.lane - r.x) < (e.type === 'star' ? 0.55 : 0.62) && Math.abs(ahead) < reach) {
+        const flat = FLAT[e.type];
+        const reach = e.type === 'truck' ? 0.2 : e.type === 'star' ? 0.14 : e.type === 'cones' ? 0.11 : flat ? 0.08 : 0.15;
+        if (Math.abs(e.lane - r.x) < (e.type === 'star' ? 0.55 : flat ? 0.5 : 0.62) && Math.abs(ahead) < reach) {
           e.hit = true;
-          if (e.type === 'star') { e.gone = true; r.got++; Fx.ding(); } else { r.bump = L.bump; e.spin = r.x <= e.lane ? 1 : -1; Fx.bonk(); }
+          if (e.type === 'star') { e.gone = true; r.got++; Fx.ding(); }
+          else if (e.type === 'boost') { r.boost = 1.8; Fx.zoom(); }
+          else if (e.type === 'slick') { // a puddle: no harm done, but we skid into the next lane
+            r.slip = 0.7; Fx.splash();
+            r.lane = clamp(r.lane + (r.lane <= 0 ? 1 : r.lane >= N - 1 ? -1 : pick([-1, 1])), 0, N - 1);
+          } else {
+            crash(e.type === 'hole' ? 0.8 : 1); Fx.bonk();
+            e.spin = r.x <= e.lane ? 1 : -1;
+            if (e.v !== undefined) pullOver(e);
+          }
         }
       }
       const btn = $('#drive-honk');
-      if (btn) btn.classList.toggle('nudge', sleepy);
+      if (btn) {
+        btn.classList.toggle('nudge', sleepy && r.horn <= 0);
+        btn.classList.toggle('cool', r.horn > 0);
+        const cd = (r.horn / L.horn).toFixed(2); // 1 just after a honk, 0 when ready again
+        if (cd !== r.cd) { r.cd = cd; btn.style.setProperty('--cd', cd); }
+      }
 
-      const hud = `${Math.max(0, Math.ceil(r.left))}|${r.got}|${Math.round(clamp(r.dist / r.total, 0, 1) * 100)}`;
+      const hud = `${Math.max(0, Math.ceil(r.left))}|${r.got}|${Math.round(clamp(r.dist / r.total, 0, 1) * 100)}|${r.lostT > 0}`;
       if (hud !== r.hud) {
         r.hud = hud;
         const pct = clamp(r.dist / r.total, 0, 1) * 100;
         $('#drive-time').textContent = `⏱ ${Math.max(0, Math.ceil(r.left))}`;
         $('#drive-time').classList.toggle('low', r.left < 8);
         $('#drive-stars').textContent = `⭐ ${r.got}`;
+        $('#drive-stars').classList.toggle('low', r.lostT > 0);
         $('#drive-prog').style.width = pct + '%';
         $('#drive-mark').style.left = pct + '%';
       }
@@ -703,8 +863,9 @@
       box(x - w * 0.47, gy - h * 0.54, w * 0.17, h * 0.14, 2, '#ff3b30');
       box(x + w * 0.3, gy - h * 0.54, w * 0.17, h * 0.14, 2, '#ff3b30');
       if (night) { glowDot(x - w * 0.385, gy - h * 0.47, w * 0.3, '255,60,50', 0.55); glowDot(x + w * 0.385, gy - h * 0.47, w * 0.3, '255,60,50', 0.55); }
-      if (e.moving && Math.floor(run.t * 5) % 2) { // indicator on the side it is pulling over to
-        const side = e.to > e.lane ? 1 : -1;
+      const aim = e.moving ? e.to : e.go;
+      if (aim !== undefined && aim !== e.lane && Math.floor(run.t * 5) % 2) { // indicator on the side it is heading for
+        const side = aim > e.lane ? 1 : -1;
         box(x + side * w * 0.385 - w * 0.085, gy - h * 0.54, w * 0.17, h * 0.14, 2, '#ffb020');
         glowDot(x + side * w * 0.385, gy - h * 0.47, w * 0.34, '255,176,32', 0.6);
       }
@@ -768,6 +929,16 @@
       g.restore();
       if (r.honkT > 0) stamp('📯', p.x + w * 0.85, p.y - h * 1.05, s * 0.5);
       if (r.bump > 0) stamp('💫', p.x, p.y - h * 1.25, s * 0.6);
+      if (r.slip > 0) { stamp('💦', p.x - w * 0.75, p.y - h * 0.2, s * 0.55); stamp('💦', p.x + w * 0.75, p.y - h * 0.2, s * 0.55); }
+      if (r.boost > 0) stamp('⚡', p.x - w * 0.85, p.y - h * 1.05, s * 0.5);
+      if (r.lostT > 0) { // the star he just lost tumbles away
+        const k = 1 - r.lostT / 1.1;
+        g.save(); g.globalAlpha = 1 - k; g.translate(p.x + s * (0.5 + k * 0.9), p.y - h * 1.1 - k * s * 1.6); g.rotate(k * 3);
+        stamp('⭐', 0, 0, s * 0.6); g.restore();
+        g.save(); g.globalAlpha = 1 - k; g.font = `900 ${Math.round(s * 0.42)}px system-ui, -apple-system, "Segoe UI", sans-serif`; g.textAlign = 'center';
+        g.lineWidth = 4; g.strokeStyle = 'rgba(7,18,38,0.8)'; g.fillStyle = '#ff6b6b';
+        g.strokeText('−1', p.x - s * 0.55, p.y - h * 1.2 - k * s * 0.5); g.fillText('−1', p.x - s * 0.55, p.y - h * 1.2 - k * s * 0.5); g.restore();
+      }
     }
     function hexRGB(hex) {
       const n = parseInt(String(hex).replace('#', '').padEnd(6, '0').slice(0, 6), 16) || 0;
@@ -777,9 +948,11 @@
     function draw() {
       if (!run || !g) return;
       const r = run, L = r.L, A = r.art;
-      const lanePx = Math.min(W * 0.26, H * 0.2);
+      const N = L.lanes, mid = (N - 1) / 2, half = N / 2;
+      const SHOULDER = half + 0.65; // half the width of the tarmac, in lanes
+      const lanePx = Math.min(W * 1.118 / (N + 1.3), H * 0.2);
       const groundY = H * 0.86, hy = groundY - CAM_H * lanePx; // where our wheels and the horizon sit
-      const camD = r.dist - CAM_BACK, camX = (r.x - 1) * 0.55, c = r.bendNow, c0 = (CAM_BACK * K) ** 2;
+      const camD = r.dist - CAM_BACK, camX = (r.x - mid) * 0.55, c = r.bendNow, c0 = (CAM_BACK * K) ** 2;
       // where a point d along the road lands on the screen: x for the middle of the road, s = one lane in pixels
       const P = d => {
         const z = d - camD, s = lanePx * CAM_BACK / z;
@@ -809,8 +982,8 @@
         if (near.y - far.y < 0.2) { far = near; continue; }
         g.fillStyle = L.ground[(n >> 2) & 1]; g.fillRect(-10, far.y - 0.6, W + 20, near.y - far.y + 1);
         quad(far, near, -SHOULDER, SHOULDER, L.road[(n >> 1) & 1]);
-        quad(far, near, -1.63, -1.5, L.kerb[(n >> 1) & 1]); quad(far, near, 1.5, 1.63, L.kerb[(n >> 1) & 1]);
-        if (n % 6 < 3) { quad(far, near, -0.54, -0.46, L.line); quad(far, near, 0.46, 0.54, L.line); }
+        quad(far, near, -half - 0.13, -half, L.kerb[(n >> 1) & 1]); quad(far, near, half, half + 0.13, L.kerb[(n >> 1) & 1]);
+        if (n % 6 < 3) for (let i = 1; i < N; i++) quad(far, near, i - half - 0.04, i - half + 0.04, L.line);
         if (L.rail) for (const side of [-1, 1]) { // crash barrier along the motorway
           const X = side * (SHOULDER + 0.12);
           poly([[far.x + X * far.s, far.y - 0.42 * far.s], [near.x + X * near.s, near.y - 0.42 * near.s], [near.x + X * near.s, near.y - 0.24 * near.s], [far.x + X * far.s, far.y - 0.24 * far.s]], '#aeb6c2');
@@ -821,13 +994,35 @@
       // the finish line painted on the road
       if (r.total - camD < VIEW && r.total - camD > NEAR + 0.08) {
         const a = P(r.total + 0.06), b = P(r.total);
-        for (let i = 0; i < 12; i++) quad(a, b, -1.5 + i * 0.25, -1.25 + i * 0.25, i % 2 ? '#16181d' : '#f7f9fc');
+        for (let i = 0; i < N * 4; i++) quad(a, b, -half + i * 0.25, -half + 0.25 + i * 0.25, i % 2 ? '#16181d' : '#f7f9fc');
       }
+      // painted on or lying on the road: zebra crossings, puddles, potholes and boost arrows
+      const onRoad = (lx, dd) => { const q = P(Math.max(dd, camD + NEAR)); return [q.x + (lx - mid) * q.s, q.y]; };
+      for (const e of r.ents) {
+        const z = e.d - camD;
+        if (z < NEAR + 0.06 || z > VIEW || !(FLAT[e.type] || e.zebra)) continue;
+        g.globalAlpha = clamp((VIEW - z) / 0.35, 0, 1);
+        if (e.zebra) {
+          for (let i = 0; i < N * 2; i++) poly([onRoad(i * 0.5 - 0.4, e.d + 0.035), onRoad(i * 0.5 - 0.1, e.d + 0.035), onRoad(i * 0.5 - 0.1, e.d - 0.035), onRoad(i * 0.5 - 0.4, e.d - 0.035)], 'rgba(255,255,255,0.82)');
+        } else if (e.type === 'boost') {
+          const lit = e.hit ? 0.3 : 0.75 + 0.25 * Math.sin(r.t * 9);
+          for (let j = 0; j < 3; j++) {
+            const d0 = e.d - 0.045 + j * 0.036;
+            poly([onRoad(e.lane - 0.33, d0), onRoad(e.lane, d0 + 0.03), onRoad(e.lane + 0.33, d0), onRoad(e.lane + 0.33, d0 - 0.015), onRoad(e.lane, d0 + 0.015), onRoad(e.lane - 0.33, d0 - 0.015)], `rgba(255,210,63,${lit})`);
+          }
+        } else {
+          const a = P(e.d + 0.05), b = P(Math.max(e.d - 0.05, camD + NEAR)), p = P(e.d);
+          const x = p.x + (e.lane - mid) * p.s, cy = (a.y + b.y) / 2, ry = (b.y - a.y) / 2, rx = p.s * 0.4;
+          if (e.type === 'hole') { oval(x, cy, rx * 0.86, ry * 0.86, 'rgba(232,222,200,0.4)'); oval(x, cy + ry * 0.07, rx * 0.7, ry * 0.68, '#0a0c10'); }
+          else { oval(x, cy, rx, ry, `rgba(${L.slickRGB},0.62)`); oval(x - rx * 0.25, cy - ry * 0.22, rx * 0.4, ry * 0.3, 'rgba(255,255,255,0.25)'); }
+        }
+      }
+      g.globalAlpha = 1;
       // mist where the road meets the sky
       const mist = g.createLinearGradient(0, hy - 2, 0, hy + H * (L.rain ? 0.2 : 0.1));
       mist.addColorStop(0, `rgba(${L.haze},${L.rain ? 0.95 : 0.8})`); mist.addColorStop(1, `rgba(${L.haze},0)`);
       g.fillStyle = mist; g.fillRect(-10, hy - 2, W + 20, H * 0.22);
-      const road = P(r.dist), me = { ...road, x: road.x + (r.x - 1) * road.s }; // our own vehicle
+      const road = P(r.dist), me = { ...road, x: road.x + (r.x - mid) * road.s }; // our own vehicle
       if (L.dark >= 0.3) { const beam = P(r.dist + 0.3); glowDot(me.x, beam.y + (me.y - beam.y) * 0.35, me.s * 2.4, '255,240,190', 0.2); }
 
       // everything standing on or beside the road, far to near
@@ -849,14 +1044,22 @@
         stamp('🏁', x0, top - p.s * 0.25, p.s * 0.9); stamp('🏁', x1, top - p.s * 0.25, p.s * 0.9);
       } });
       for (const e of r.ents) {
-        if (e.gone) continue;
+        if (e.gone || FLAT[e.type]) continue;
         things.push({ d: e.d, fn: p => {
-          let x = p.x + (e.lane - 1) * p.s;
+          let x = p.x + (e.lane - mid) * p.s;
           const s = p.s;
+          if (e.type === 'walker') { // the pictures face left, so turn them round to walk right
+            const tall = s * e.h, hop = e.walking ? Math.abs(Math.sin(r.t * (e.hurry ? 17 : 9) + e.d * 5)) * s * 0.07 : 0;
+            oval(x, p.y, tall * 0.26, s * 0.04, 'rgba(0,0,0,0.25)');
+            stand(glyph(e.ch, L.dark * 0.5), x, p.y + tall * 0.07 - hop, tall, e.dir > 0);
+            const mark = e.hit ? '❗' : e.wait ? '✋' : e.hurry && e.walking ? '💨' : '';
+            if (mark) stamp(mark, x - e.dir * tall * 0.45, p.y - tall * 1.05, s * 0.4);
+            return;
+          }
           if (e.type === 'star') { oval(x, p.y, s * 0.2, s * 0.045, 'rgba(0,0,0,0.25)'); stamp('⭐', x, p.y - s * (0.55 + Math.sin(r.t * 5 + e.d * 9) * 0.06), s * 0.62); return; }
           if (e.type === 'cones') {
-            if (e.hit) { g.save(); g.translate(x + e.spin * s * 0.5, p.y - s * 0.3); g.rotate(e.spin * 0.9); stamp('🚧', 0, 0, s * 0.75); g.restore(); }
-            else { oval(x, p.y, s * 0.34, s * 0.05, 'rgba(0,0,0,0.25)'); stamp('🚧', x, p.y - s * 0.4, s * 0.9); }
+            if (e.hit) { g.save(); g.translate(x + e.spin * s * 0.5, p.y - s * 0.3); g.rotate(e.spin * 0.9); stamp(e.ch, 0, 0, s * 0.75); g.restore(); }
+            else { oval(x, p.y, s * 0.34, s * 0.05, 'rgba(0,0,0,0.25)'); stamp(e.ch, x, p.y - s * 0.4, s * 0.9); }
             return;
           }
           if (e.hit) x += e.spin * s * 0.3;
