@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Beckham's Sounds</title>
+  <title>Beckham 911</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="Spin the globe and hear emergency vehicle sirens from around the world.">
   <meta name="robots" content="noindex, nofollow">
@@ -10,35 +10,58 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Beckham's Sounds">
+  <meta name="apple-mobile-web-app-title" content="Beckham 911">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 
   <!-- HOME: the globe -->
   <main id="home">
     <header class="top">
-      <h1><span class="beacon">🚨</span> Beckham's Sounds</h1>
+      <h1 class="brand">
+        <span class="lightbar" aria-hidden="true"><i class="lb-r"></i><i class="lb-mid"></i><i class="lb-b"></i></span>
+        <span class="brand-name">Beckham</span>
+        <span class="brand-911">911</span>
+      </h1>
       <div class="top-right">
         <div class="passport" id="passport" aria-label="Countries visited"></div>
+        <button class="menu-btn" id="open-menu" data-menu="menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-panel">🎮 Games <span class="caret" aria-hidden="true">▾</span></button>
+        <button class="menu-btn places-btn" id="open-places" data-menu="places" aria-haspopup="true" aria-expanded="false" aria-controls="places-panel">🌍 Countries <span class="caret" aria-hidden="true">▾</span></button>
       </div>
     </header>
+    <div class="hazard" aria-hidden="true"></div>
 
-    <nav class="activities" aria-label="Things to do">
-      <button class="act act-mission" id="open-mission">🚨 Missions</button>
-      <button class="act act-fly" id="open-fly">✈️ Fly There</button>
-      <button class="act act-find" id="open-find">🧭 Find It!</button>
-      <button class="act play-pill" id="open-game">🎮 Guess the Siren</button>
-      <button class="act act-drive" id="open-drive">🚦 Rescue Drive</button>
-      <button class="act act-copy" id="open-copy">🧠 Copy the Siren</button>
-      <button class="act make-pill" id="open-maker">🎛️ Siren Maker</button>
-      <button class="act act-paint" id="open-paint">🎨 Paint Shop</button>
-      <button class="act" id="open-cards">📒 Cards</button>
-      <button class="act" id="open-garage">⭐ My Garage</button>
-    </nav>
+    <div class="menu-anchor" id="menu" hidden>
+      <div class="menu-scrim"></div>
+      <nav class="menu-panel" id="menu-panel" aria-label="Games and things to do">
+        <p class="menu-label">Games</p>
+        <div class="menu-grid">
+          <button class="act act-mission" id="open-mission"><span class="act-ico">🚨</span>Missions</button>
+          <button class="act play-pill" id="open-game"><span class="act-ico">🎮</span>Guess the Siren</button>
+          <button class="act act-drive" id="open-drive"><span class="act-ico">🚦</span>Rescue Drive</button>
+          <button class="act act-copy" id="open-copy"><span class="act-ico">🧠</span>Copy the Siren</button>
+          <button class="act act-find" id="open-find"><span class="act-ico">🧭</span>Find It!</button>
+          <button class="act act-fly" id="open-fly"><span class="act-ico">✈️</span>Fly There</button>
+        </div>
+        <p class="menu-label">Make and collect</p>
+        <div class="menu-grid">
+          <button class="act make-pill" id="open-maker"><span class="act-ico">🎛️</span>Siren Maker</button>
+          <button class="act act-paint" id="open-paint"><span class="act-ico">🎨</span>Paint Shop</button>
+          <button class="act" id="open-cards"><span class="act-ico">📒</span>Cards</button>
+          <button class="act" id="open-garage"><span class="act-ico">⭐</span>My Garage</button>
+        </div>
+      </nav>
+    </div>
+    <div class="menu-anchor" id="places" hidden>
+      <div class="menu-scrim"></div>
+      <nav class="menu-panel places-panel" id="places-panel" aria-label="Countries">
+        <p class="menu-label">Countries</p>
+        <div class="country-grid" id="country-grid"></div>
+      </nav>
+    </div>
 
     <div id="globe-wrap">
       <canvas id="globe" aria-label="World globe"></canvas>
@@ -56,8 +79,6 @@
         <button id="zoom-out" aria-label="Zoom out">−</button>
       </div>
     </div>
-
-    <nav id="flag-strip" aria-label="Countries"></nav>
   </main>
 
   <!-- STATION: one country's vehicles and sounds -->
@@ -224,7 +245,7 @@
   <script src="js/word-credits.js?v=13"></script>
   <script src="js/sirens.js?v=8"></script>
   <script src="js/vehicles.js?v=8"></script>
-  <script src="js/app.js?v=13"></script>
+  <script src="js/app.js?v=14"></script>
   <script src="js/explore.js?v=12"></script>
   <script src="js/play.js?v=1"></script>
 </body>

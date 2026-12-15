@@ -173,33 +173,26 @@ h1 {
   line-height: 1;
 }
 
-#flag-strip {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 8px 2px 4px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-#flag-strip::-webkit-scrollbar { display: none; }
-
+/* country tiles (inside the Countries menu) */
 .flag-chip {
-  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 56px;
-  padding: 0 16px 0 12px;
-  border-radius: 18px;
+  min-height: 60px;
+  padding: 6px 10px;
+  border-radius: 16px;
   background: var(--card);
   border: 2px solid var(--line);
-  font-size: 17px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.38);
+  font-size: 16px;
   font-weight: 800;
+  line-height: 1.15;
+  text-align: left;
 }
 .flag-chip .f { font-size: 30px; }
 .flag-chip.visited { border-color: var(--green); background: rgba(53, 208, 127, 0.14); }
-.flag-chip.visited::after { content: "✓"; color: var(--green); font-weight: 900; }
-.flag-chip:active { transform: scale(0.95); }
+.flag-chip.visited::after { content: "✓"; margin-left: auto; color: var(--green); font-weight: 900; }
+.flag-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.38); }
 
 /* ---------- sheets (station + garage) ---------- */
 .sheet {
@@ -574,35 +567,28 @@ h1 {
 .credit b { display: block; font-size: 17px; }
 .credit span { display: block; color: var(--soft); font-size: 15px; overflow-wrap: anywhere; }
 
-/* ---------- activities row on the home screen ---------- */
-.activities {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 8px 2px 4px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.activities::-webkit-scrollbar { display: none; }
+/* ---------- games menu on the home screen (panel styles are in the livery section below) ---------- */
 .act {
-  flex: 0 0 auto;
-  min-height: 50px;
-  padding: 0 13px;
-  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 6px 12px;
+  border-radius: 16px;
   background: var(--card);
   border: 2px solid var(--line);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
-  white-space: nowrap;
+  line-height: 1.15;
+  text-align: left;
 }
-.act:active { transform: scale(0.95); }
+.act-ico { flex: 0 0 auto; font-size: 28px; line-height: 1; }
 .act-mission { background: rgba(255, 77, 77, 0.24); border-color: rgba(255, 77, 77, 0.8); }
 .act-fly { background: rgba(255, 210, 63, 0.2); border-color: rgba(255, 210, 63, 0.75); }
-@media (min-width: 641px) and (max-width: 900px) { .activities { flex-wrap: wrap; overflow: visible; } }
-#home.mode-on .activities, #home.mode-on .credits-btn { visibility: hidden; }
-#home.mode-find #flag-strip { visibility: hidden; }
+#home.mode-on .menu-btn, #home.mode-on .credits-btn { visibility: hidden; }
+#home.mode-find .places-btn { visibility: hidden; }
 #home.mode-findit #pins { display: none; }
-#home.mode-findit #flag-strip { visibility: hidden; }
+#home.mode-findit .places-btn { visibility: hidden; }
 .act-find { background: rgba(160, 110, 255, 0.26); border-color: rgba(160, 110, 255, 0.85); }
 .mode-bar .pill.nudge { animation: nudge 0.6s ease-in-out 5; }
 
@@ -888,4 +874,160 @@ h1 {
 }
 @media (prefers-reduced-motion: reduce) {
   .copy-pad.hint, .copy-grid.shake, .drive-key.nudge { animation: none; }
+}
+
+/* ---------- Beckham 911 livery: light bar, door-decal wordmark, chevron stripes ---------- */
+:root { --engine: #e0262b; --engine-dark: #8f1418; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  line-height: 1;
+  text-transform: uppercase;
+  font-style: italic;
+  letter-spacing: 1.5px;
+}
+.brand-911 {
+  display: inline-block;
+  padding: 0.14em 0.32em 0.12em 0.36em;
+  border-radius: 0.3em;
+  background: linear-gradient(180deg, #ff6558, var(--engine));
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 3px 0 var(--engine-dark), 0 0 18px rgba(255, 77, 77, 0.45);
+  font-style: normal;
+  letter-spacing: 2.5px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+  transform: skewX(-9deg);
+}
+
+/* roof light bar: red and blue take turns, slowly (well under a strobe) */
+.lightbar {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  width: 1.9em;
+  height: 0.7em;
+  margin-bottom: 0.14em;
+}
+.lightbar::after {
+  content: "";
+  position: absolute;
+  left: -7%;
+  right: -7%;
+  bottom: -0.16em;
+  height: 0.18em;
+  border-radius: 0.09em;
+  background: linear-gradient(180deg, #ffffff, #b9c8e6);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+.lightbar i { flex: 1; }
+.lightbar .lb-r { border-radius: 0.34em 0 0 0; background: linear-gradient(180deg, #ff9d94, var(--engine)); animation: barA 1.6s ease-in-out infinite; }
+.lightbar .lb-b { border-radius: 0 0.34em 0 0; background: linear-gradient(180deg, #9fd2ff, #1f6fe0); animation: barB 1.6s ease-in-out infinite; }
+.lightbar .lb-mid { flex: 0 0 0.26em; background: linear-gradient(180deg, #f4f8ff, #8fa3c8); }
+@keyframes barA {
+  0%, 42% { filter: brightness(1.3); box-shadow: 0 0 16px 4px rgba(255, 77, 77, 0.8); }
+  58%, 100% { filter: brightness(0.5); box-shadow: 0 0 0 0 rgba(255, 77, 77, 0); }
+}
+@keyframes barB {
+  0%, 42% { filter: brightness(0.5); box-shadow: 0 0 0 0 rgba(58, 160, 255, 0); }
+  58%, 100% { filter: brightness(1.3); box-shadow: 0 0 16px 4px rgba(58, 160, 255, 0.85); }
+}
+
+/* the lights wash over the night sky behind the globe, in time with the bar */
+#home::before, #home::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+#home::before { background: radial-gradient(70% 55% at 0% 0%, rgba(255, 60, 60, 0.3), transparent 70%); animation: washA 1.6s ease-in-out infinite; }
+#home::after { background: radial-gradient(70% 55% at 100% 0%, rgba(58, 160, 255, 0.32), transparent 70%); animation: washB 1.6s ease-in-out infinite; }
+@keyframes washA { 0%, 42% { opacity: 1; } 58%, 100% { opacity: 0.25; } }
+@keyframes washB { 0%, 42% { opacity: 0.25; } 58%, 100% { opacity: 1; } }
+
+/* fire-engine chevrons: the stripe under the header, and a thin one on every screen's title bar */
+.hazard {
+  flex: 0 0 auto;
+  height: 9px;
+  margin: 9px calc(-16px - var(--safe-r)) 3px calc(-16px - var(--safe-l));
+  background:
+    repeating-linear-gradient(-45deg, var(--sun) 0 10px, var(--engine) 10px 20px) left / 50% 100% no-repeat,
+    repeating-linear-gradient(45deg, var(--sun) 0 10px, var(--engine) 10px 20px) right / 50% 100% no-repeat;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), 0 0 14px rgba(255, 210, 63, 0.25);
+}
+.sheet-top {
+  padding-bottom: 11px;
+  background: repeating-linear-gradient(-45deg, var(--sun) 0 8px, var(--engine) 8px 16px) bottom / 100% 4px no-repeat;
+}
+
+/* Header menus: yellow Games and blue Countries buttons each open a panel under the stripe */
+.top-right { flex: 1 1 auto; justify-content: flex-end; }
+.menu-btn {
+  min-height: 48px;
+  padding: 0 16px 0 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff3b8, var(--sun));
+  box-shadow: 0 4px 0 #c9971a;
+  color: #0b1220;
+  font-size: 18px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.menu-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #c9971a; }
+.places-btn { background: linear-gradient(180deg, #cfe8ff, #5db2ff); box-shadow: 0 4px 0 #1f6fe0; }
+.places-btn:active { box-shadow: 0 1px 0 #1f6fe0; }
+.menu-btn .caret { display: inline-block; transition: transform 0.2s; }
+.menu-btn[aria-expanded="true"] .caret { transform: rotate(180deg); }
+
+.menu-anchor { position: relative; height: 0; z-index: 6; }
+.menu-anchor[hidden] { display: none; }
+.menu-scrim { position: absolute; top: 0; left: -60px; right: -60px; height: 100vh; background: rgba(7, 18, 38, 0.6); }
+.menu-panel {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  width: min(480px, 100%);
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #14306c, #0a1838);
+  border: 2px solid var(--line);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  animation: menuIn 0.18s ease-out;
+  transform-origin: top right;
+}
+@keyframes menuIn { from { opacity: 0; transform: translateY(-8px) scale(0.97); } }
+.menu-label { margin: 2px 4px 8px; font-size: 13px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: var(--soft); }
+.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.menu-grid:last-child { margin-bottom: 4px; }
+.passport i { font-style: normal; }
+.places-panel { width: min(640px, 100%); }
+.country-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; margin-bottom: 4px; }
+
+/* menu items are raised like dashboard switches; Missions is the big red call button */
+.act { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.38); }
+.act:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.38); }
+.act-mission {
+  background: linear-gradient(180deg, #ff6558, var(--engine));
+  border-color: #ffc2bc;
+  box-shadow: 0 3px 0 var(--engine-dark);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+.act-mission:active { box-shadow: 0 1px 0 var(--engine-dark); }
+
+@media (max-width: 640px) {
+  .top-right { justify-content: space-between; gap: 8px; }
+  .top-right .passport { padding: 0 12px; font-size: 16px; }
+  .top-right .passport i { display: none; }
+  .menu-btn { flex: 1 1 auto; padding: 0 10px; font-size: 16px; }
+  .menu-btn .caret { display: none; }
+  .menu-grid, .country-grid { gap: 8px; }
+  .act { padding: 6px 10px; gap: 8px; font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbar .lb-r, .lightbar .lb-b, #home::before, #home::after, .menu-panel { animation: none; }
+  #home::before, #home::after { opacity: 0.6; }
 }

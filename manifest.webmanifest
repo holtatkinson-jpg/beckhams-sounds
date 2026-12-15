@@ -1,6 +1,6 @@
 {
-  "name": "Beckham's Sounds",
-  "short_name": "Beckham's Sounds",
+  "name": "Beckham 911",
+  "short_name": "Beckham 911",
   "description": "Spin the globe and hear emergency vehicle sirens from around the world.",
   "start_url": "./",
   "scope": "./",

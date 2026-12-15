@@ -245,7 +245,7 @@
   }
 
   function paintVisited() {
-    $('#passport').innerHTML = `🛂 <span>${state.visited.length} / ${COUNTRIES.length} stamps</span>`;
+    $('#passport').innerHTML = `🛂 <span>${state.visited.length} / ${COUNTRIES.length}<i> stamps</i></span>`;
     document.querySelectorAll('[data-country]').forEach(el =>
       el.classList.toggle('visited', state.visited.includes(el.dataset.country)));
     Globe.redraw();
@@ -290,8 +290,27 @@
     if (e.target.matches('#maker input[type="range"]')) Maker.slide(e.target);
   });
 
+  // ---------- header menus: Games and Countries ----------
+  const menuBtns = [...document.querySelectorAll('.menu-btn')];
+  const openMenu = () => menuBtns.find(b => b.getAttribute('aria-expanded') === 'true');
+  function setMenu(btn, open) {
+    menuBtns.forEach(b => {
+      const on = open && b === btn, box = $('#' + b.dataset.menu);
+      box.hidden = !on;
+      b.setAttribute('aria-expanded', String(on));
+      if (on) { const panel = box.querySelector('.menu-panel'); panel.style.maxHeight = `${innerHeight - box.getBoundingClientRect().top - 20}px`; panel.scrollTop = 0; }
+    });
+  }
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.menu-btn');
+    if (btn) return setMenu(btn, btn !== openMenu());
+    // picking something, or tapping anywhere outside the panel, puts the menu away
+    if (openMenu() && (e.target.closest('.act, .flag-chip') || !e.target.closest('.menu-panel'))) setMenu(null, false);
+  });
+
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
+    if (openMenu()) return setMenu(null, false);
     const open = [...document.querySelectorAll('.sheet.open')].pop();
     if (open) closeSheet(open);
   });
@@ -322,7 +341,7 @@
       return { c, el };
     });
 
-    $('#flag-strip').innerHTML = COUNTRIES.map(c =>
+    $('#country-grid').innerHTML = COUNTRIES.map(c =>
       `<button class="flag-chip" data-country="${c.id}"><span class="f">${c.flag}</span>${c.name}</button>`).join('');
 
     fetch('vendor/countries-110m.json').then(r => r.json()).then(world => {
