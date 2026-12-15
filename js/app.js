@@ -12,10 +12,11 @@
         custom: s.custom || [], customSeq: s.customSeq || 0, maker: s.maker || null,
         home: s.home || 'us', flown: s.flown || {}, missions: s.missions || {}, heard: s.heard || {}, found: s.found || {},
         painted: s.painted || [], paintSeq: s.paintSeq || 0, paint: s.paint || null, copyBest: s.copyBest || 0, driveWins: s.driveWins || 0, driveStars: s.driveStars || 0,
+        driveLv: s.driveLv || {}, // Rescue Drive: best medal (1-3) for each level finished
       };
     } catch (e) {
       return { visited: [], favs: [], trophies: 0, custom: [], customSeq: 0, maker: null, home: 'us', flown: {}, missions: {}, heard: {}, found: {},
-        painted: [], paintSeq: 0, paint: null, copyBest: 0, driveWins: 0, driveStars: 0 };
+        painted: [], paintSeq: 0, paint: null, copyBest: 0, driveWins: 0, driveStars: 0, driveLv: {} };
     }
   })();
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} };
