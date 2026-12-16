@@ -1,6 +1,6 @@
 // Lets the app open with no internet. It always tries the network first (so updates
 // show up straight away) and falls back to the saved copy when offline.
-const CACHE = 'beckhams-sounds-v23';
+const CACHE = 'beckhams-sounds-v24';
 const CORE = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/data.js', 'js/word-credits.js', 'js/sirens.js', 'js/vehicles.js', 'js/app.js', 'js/explore.js', 'js/play.js',

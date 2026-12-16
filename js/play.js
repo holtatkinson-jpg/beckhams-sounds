@@ -432,21 +432,25 @@
       const kinds = KINDS.concat(mineOK() ? [['mine', '🎨 Mine']] : []);
       body().innerHTML = `
         <div class="drive-setup">
-          <p class="drive-how">Steer <b>◀ ▶</b> round whatever is in the way. Honk <b>📯</b> at sleepy trucks and anyone crossing (the horn needs a rest after each honk). Grab the <b>⭐</b> and the yellow <b>boost arrows</b>. Every bump costs a ⭐!</p>
-          <p class="drive-how drive-tip">${L.icon} <b>${L.place}:</b> ${L.tip}</p>
-          <div class="drive-levels">${LEVELS.map((l, i) => {
-            const open = unlocked(i), won = state.driveLv[l.id] || 0;
-            return `<button class="drive-lv lv-${l.id}${l === L ? ' on' : ''}" data-dl="${l.id}"${open ? '' : ' disabled'}>
-              <span class="drive-lv-ico">${open ? l.icon : '🔒'}</span><b>${l.name}</b><small>${l.place}</small>
-              <span class="drive-lv-stars">${open ? medals(won) : `Finish ${gate(i).name}`}</span></button>`;
-          }).join('')}</div>
-          <div class="drive-preview lights-on">${vehicleSVG(v.kind, v.livery)}</div>
+          <p class="drive-how">Steer <b>◀ ▶</b> round whatever is in the way. Honk <b>📯</b> at sleepy trucks and anyone crossing (the horn needs a rest after each honk). Grab the <b>⭐</b> and the yellow <b>boost arrows</b>. Every bump costs a ⭐, and stars win <b>rewards</b> for your vehicle!</p>
+          <p class="drive-how drive-tip" id="drive-tip">${L.icon} <b>${L.place}:</b> ${L.tip}</p>
+          <div class="drive-map" id="drive-map"><canvas aria-hidden="true"></canvas>${LEVELS.map((l, i) => {
+            const open = unlocked(i), won = state.driveLv[l.id] || 0, [x, y] = STOPS[l.id];
+            return `<button class="map-stop${l === L ? ' on' : ''}${open ? '' : ' locked'}" data-dl="${l.id}" style="left:${x * 100}%;top:${y * 100}%" aria-label="${l.name}, ${l.place}${open ? '' : `, locked: finish ${gate(i).name} first`}">
+              <span class="map-pin lv-${l.id}">${open ? l.icon : '🔒'}</span>
+              <span class="map-label"><b>${l.name}</b>${open ? `<span class="drive-lv-stars">${medals(won)}</span>` : ''}</span></button>`;
+          }).join('')}
+            <div class="map-car" style="left:${STOPS[L.id][0] * 100}%;top:${STOPS[L.id][1] * 100}%">${vehicleSVG(v.kind, v.livery)}</div></div>
+          <button class="big-btn drive" id="drive-go">🏁 Go! · ${L.icon} ${L.name}</button>
+          ${preview(v)}
+          ${shelf()}
           <div class="seg small drive-kinds">${kinds.map(([k, label]) =>
             `<button class="seg-btn${sel.kind === k ? ' on' : ''}" data-dv="${k}">${label}</button>`).join('')}</div>
           <div class="drive-flags${sel.kind === 'mine' ? ' off' : ''}">${Object.values(byId).map(c =>
             `<button class="flag-btn${sel.c === c.id ? ' on' : ''}" data-dvc="${c.id}" aria-label="${c.name}">${c.flag}</button>`).join('')}</div>
-          <button class="big-btn drive" id="drive-go">🏁 Go! · ${L.icon} ${L.name}</button>
         </div>`;
+      if (mapWatch) { mapWatch.disconnect(); mapWatch.observe($('#drive-map')); }
+      paintMap();
       best();
     }
 
@@ -515,7 +519,7 @@
       quit();
       const v = chosen(), L = current(), road = build(L);
       const mi = Math.floor(Math.random() * MISSIONS[v.kind].length), mission = MISSIONS[v.kind][mi];
-      run = { ...road, L, art: art(L), v, mission, mi, dist: 0, lane: 1, x: 1, boost: 0, slip: 0, left: road.time, got: 0, bump: 0, banner: 3.4, honkT: 0, lostT: 0, horn: 0, cd: '', on: true, t: 0, hud: '', bg: 0, bendNow: 0 };
+      run = { ...road, L, art: art(L), v, mission, mi, wear: worn(), dist: 0, lane: 1, x: 1, boost: 0, slip: 0, left: road.time, got: 0, bump: 0, banner: 3.4, honkT: 0, lostT: 0, horn: 0, cd: '', on: true, t: 0, hud: '', bg: 0, bendNow: 0 };
       body().innerHTML = `
         <div class="drive-run">
           <div class="drive-hud">
@@ -719,11 +723,15 @@
       const share = r.stars ? r.got / r.stars : 1, medal = share >= 0.8 ? 3 : share >= 0.45 ? 2 : 1;
       const i = LEVELS.indexOf(L), next = LEVELS[i + 1], opens = next && !unlocked(i + 1), first = !state.driveLv[L.id];
       state.driveLv[L.id] = Math.max(state.driveLv[L.id] || 0, medal);
+      const had = state.driveStars;
       state.driveWins++; state.driveStars += r.got; save(); best();
+      const gift = REWARDS.filter(x => had < x.at && earned(x)).map(x => `<p class="drive-unlock">🎁 New reward: ${x.icon} ${x.name}!</p>`).join('');
+      const toGo = nextReward();
+      const total = `<p class="drive-total">⭐ ${state.driveStars} altogether${toGo ? ` · ${toGo.at - state.driveStars} more for ${toGo.icon}` : ''}</p>`;
       const news = opens ? `<p class="drive-unlock">🔓 ${next.icon} ${next.name} is unlocked!</p>` : first && !next ? '<p class="drive-unlock">🏆 You finished every level!</p>' : '';
       r.card = `<div class="drive-card"><span class="drive-big">${next ? '🎉' : '🏆'}</span><b>You made it!</b><p>${r.mission[1]}</p>
         <p class="drive-medal">${medals(medal)}</p>
-        <p class="drive-score">⭐ ${r.got} of ${r.stars} stars · ⏱ ${Math.ceil(r.left)}s to spare</p>${news}
+        <p class="drive-score">⭐ ${r.got} of ${r.stars} stars · ⏱ ${Math.ceil(r.left)}s to spare</p>${total}${gift}${news}
         ${next ? `<button class="big-btn drive" id="drive-next">${next.icon} ${next.name} ▶</button>` : ''}
         <div class="drive-row"><button class="pill small" id="drive-again">🔁 ${L.name} again</button>
         <button class="pill small" id="drive-change">🗺️ Levels</button></div></div>`;
@@ -1247,6 +1255,148 @@
       return (L.art = A);
     }
 
+    // ----- the level map: the six stops along a road, painted with the same scenery as the drive -----
+    // where each stop sits, as shares of the map's width and height
+    const STOPS = { easy: [0.12, 0.76], beach: [0.25, 0.36], medium: [0.4, 0.68], snow: [0.58, 0.28], hard: [0.66, 0.78], real: [0.87, 0.62] };
+    // the roads between them, and how far each one bows to the side
+    const ROADS = [['easy', 'medium', -0.1], ['medium', 'hard', 0.08], ['hard', 'real', -0.06], ['easy', 'beach', 0.06], ['medium', 'snow', -0.06]];
+    // scenery on the map: [picture, x, y of its foot, height in px, flags: w = only on a wide map, f = floats (no shadow)]
+    const MAP_BITS = [
+      ['boat', 0.09, 0.14, 24, 'f'], ['palm', 0.05, 0.56, 44], ['sol', 0.12, 0.33, 18], ['light', 0.36, 0.17, 46], ['sol2', 0.37, 0.31, 18],
+      ['spine', 0.47, 0.25, 34], ['spine', 0.7, 0.26, 38], ['cabin', 0.76, 0.44, 30], ['spine', 0.8, 0.3, 30, 'w'],
+      ['house', 0.33, 0.6, 34], ['tree', 0.54, 0.6, 36], ['shop', 0.52, 0.95, 32, 'w'],
+      ['tree', 0.04, 0.72, 38, 'w'], ['barn', 0.24, 0.97, 34], ['tree2', 0.36, 0.99, 34], ['sun', 0.45, 0.99, 20], ['sun', 0.17, 0.6, 18, 'w'],
+      ['t1', 0.82, 0.99, 62], ['t2', 0.9, 0.99, 50], ['t1', 0.96, 0.99, 44], ['t2', 0.57, 0.99, 40, 'w'],
+      ['dpine', 0.93, 0.5, 38], ['dpine', 0.8, 0.5, 32],
+    ];
+    let mapArt = null;
+    const mapWatch = window.ResizeObserver ? new ResizeObserver(() => paintMap()) : null;
+    function paintMap() {
+      const el = $('#drive-map'), cv = el && el.querySelector('canvas');
+      if (!cv) return;
+      const w = el.clientWidth, h = el.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (!w || !h) return;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      const m = cv.getContext('2d'), rnd = seeded(4242), u = clamp(h / 340, 0.9, 1.2);
+      m.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const A = mapArt || (mapArt = {
+        tree: treeRound(), tree2: treeRound({ leaf: ['#3b8f3a', '#55ad4a', '#80c96a'] }), barn: barn(), sun: sunflowers(),
+        palm: palm(), sol: parasol(rnd), sol2: parasol(rnd), boat: sailboat(rnd), light: lighthouse(),
+        spine: pine({ snow: true }), cabin: house(rnd, { snow: true, logs: true, lit: true, wall: '#8a5a3a', door: '#5c3a22' }),
+        house: house(rnd, { wall: '#f3e3c2', roof: '#b5533c' }), shop: shop(rnd, { sign: 'TOYS' }),
+        t1: block(rnd, { night: true, lit: 0.45, h: 320, wall: '#131a36', fw: 120 }), t2: block(rnd, { night: true, lit: 0.45, h: 420, wall: '#1a1f44', fw: 136 }),
+        dpine: pine({ dark: 0.42 }), cloud: cloud('#6a7686'),
+      });
+      const blob = (cx, cy, rx, ry, fill, soft = 0) => {
+        m.save(); m.shadowColor = fill; m.shadowBlur = soft;
+        m.beginPath(); m.ellipse(cx * w, cy * h, rx * w, ry * h, 0, 0, Math.PI * 2); m.fillStyle = fill; m.fill(); m.restore();
+      };
+      // meadow
+      const land = m.createLinearGradient(0, 0, 0, h);
+      land.addColorStop(0, '#9bd684'); land.addColorStop(1, '#6fbf63');
+      m.fillStyle = land; m.fillRect(0, 0, w, h);
+      for (let i = 0; i < 14; i++) blob(rnd(), rnd(), 0.04 + rnd() * 0.06, 0.03 + rnd() * 0.04, 'rgba(255,255,255,0.07)');
+      // the seaside, top left
+      blob(0, 0, 0.44, 0.6, '#f1dfa6', 6); blob(0, 0, 0.275, 0.3, '#ffffff'); blob(0, 0, 0.26, 0.28, '#3fa9e8'); blob(0, 0, 0.16, 0.17, '#2c90dc');
+      m.strokeStyle = 'rgba(255,255,255,0.7)'; m.lineWidth = 2; m.lineCap = 'round';
+      [[0.05, 0.07], [0.15, 0.05], [0.04, 0.2], [0.17, 0.17]].forEach(([x, y]) => { m.beginPath(); m.arc(x * w, y * h, 7, Math.PI * 1.15, Math.PI * 1.85); m.stroke(); });
+      // the snowy mountains, top middle
+      blob(0.63, 0.12, 0.22, 0.42, '#f4f8fc', 16);
+      [[0.52, 0.2, 0.15], [0.72, 0.19, 0.13], [0.62, 0.21, 0.2]].forEach(([cx, by, ph]) => {
+        const x = cx * w, y = by * h, p = ph * h, b = p * 0.95;
+        const tri = (pts, fill) => { m.beginPath(); pts.forEach(([px, py], i) => (i ? m.lineTo(px, py) : m.moveTo(px, py))); m.closePath(); m.fillStyle = fill; m.fill(); };
+        tri([[x - b, y], [x, y - p], [x + b, y]], '#9db0c8'); tri([[x, y - p], [x + b, y], [x + b * 0.15, y]], '#8399b5');
+        tri([[x - b * 0.36, y - p * 0.64], [x, y - p], [x + b * 0.36, y - p * 0.64], [x + b * 0.14, y - p * 0.56], [x, y - p * 0.66], [x - b * 0.16, y - p * 0.55]], '#ffffff');
+      });
+      // the city at night and the rainy motorway, on the right
+      blob(0.82, 0.97, 0.24, 0.17, '#3a3f66', 18); blob(0.9, 0.46, 0.12, 0.26, '#8f9bab', 18);
+      // roads: bright where he can drive, pale where the next stop is still locked
+      const pt = id => [STOPS[id][0] * w, STOPS[id][1] * h];
+      const lane = (a, b, bow, open) => {
+        const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+        const cx = (a[0] + b[0]) / 2 - dy / len * bow * h, cy = (a[1] + b[1]) / 2 + dx / len * bow * h;
+        const stroke = (width, colour, dash) => {
+          m.beginPath(); m.moveTo(a[0], a[1]); m.quadraticCurveTo(cx, cy, b[0], b[1]);
+          m.lineWidth = width; m.strokeStyle = colour; m.setLineDash(dash || []); m.stroke();
+        };
+        stroke(18, 'rgba(0,0,0,0.16)'); stroke(14, open ? '#f4f6f8' : '#dfe4ea'); stroke(10, open ? '#4a5059' : '#9aa3ad');
+        stroke(2, open ? '#ffd23f' : 'rgba(255,255,255,0.75)', [6, 7]);
+        m.setLineDash([]);
+      };
+      lane([-0.05 * w, 0.97 * h], pt('easy'), 0.04, true);
+      ROADS.forEach(([from, to, bow]) => lane(pt(from), pt(to), bow, unlocked(LEVELS.indexOf(byLevel[to]))));
+      // scenery, nearest last
+      MAP_BITS.filter(b => w > 560 || !(b[4] || '').includes('w')).sort((a, b) => a[2] - b[2]).forEach(([key, x, y, px, flags]) => {
+        const img = A[key], dh = px * u, dw = dh * img.width / img.height;
+        if (!(flags || '').includes('f')) { m.beginPath(); m.ellipse(x * w, y * h - 1, dw * 0.42, Math.max(2, dh * 0.07), 0, 0, Math.PI * 2); m.fillStyle = 'rgba(0,0,0,0.16)'; m.fill(); }
+        m.drawImage(img, x * w - dw / 2, y * h - dh, dw, dh);
+      });
+      // a rain cloud over the motorway
+      const cw = 84 * u, ch = cw * A.cloud.height / A.cloud.width, cx = 0.9 * w, cy = 0.1 * h;
+      m.strokeStyle = 'rgba(214,232,255,0.8)'; m.lineWidth = 2;
+      for (let i = 0; i < 7; i++) { const rx = cx - cw * 0.36 + i * cw * 0.12, ry = cy + ch * 0.9 + (i % 3) * 7; m.beginPath(); m.moveTo(rx, ry); m.lineTo(rx - 4, ry + 11); m.stroke(); }
+      m.drawImage(A.cloud, cx - cw / 2, cy, cw, ch);
+    }
+    // marks the picked stop on the map and drives the little vehicle over to it
+    function showLevel() {
+      const el = $('#drive-map'), L = current();
+      if (!el) return;
+      el.querySelectorAll('.map-stop').forEach(b => b.classList.toggle('on', b.dataset.dl === L.id));
+      const car = el.querySelector('.map-car'), [x, y] = STOPS[L.id];
+      car.style.left = x * 100 + '%'; car.style.top = y * 100 + '%';
+      $('#drive-tip').innerHTML = `${L.icon} <b>${L.place}:</b> ${L.tip}`;
+      $('#drive-go').textContent = `🏁 Go! · ${L.icon} ${L.name}`;
+    }
+
+    // ----- star rewards: extras for the vehicle, opened by the stars collected over every drive -----
+    const REWARDS = [
+      { id: 'sparkle', icon: '✨', name: 'Sparkle trail', at: 10 },
+      { id: 'flag', icon: '🚩', name: 'Roof flag', at: 25 },
+      { id: 'balloons', icon: '🎈', name: 'Balloons', at: 45 },
+      { id: 'rainbow', icon: '🌈', name: 'Rainbow trail', at: 70 },
+      { id: 'disco', icon: '🎉', name: 'Party lights', at: 100 },
+      { id: 'crown', icon: '👑', name: 'Gold crown', at: 140 },
+    ];
+    const byReward = Object.fromEntries(REWARDS.map(x => [x.id, x]));
+    const RAINBOW = ['255,77,77', '255,159,28', '255,210,63', '76,201,112', '61,155,240', '155,93,229'];
+    const earned = x => state.driveStars >= x.at;
+    // a reward is worn as soon as it is earned, until he taps it off
+    const wearing = id => earned(byReward[id]) && !state.driveOff.includes(id);
+    const worn = () => Object.fromEntries(REWARDS.map(x => [x.id, wearing(x.id)]));
+    const nextReward = () => REWARDS.find(x => !earned(x));
+    // a bright colour for a place on the colour wheel, as #rrggbb
+    const hue = h => {
+      const f = n => { const k = (n + (((h % 360) + 360) % 360) / 60) % 6; return Math.round(255 * (1 - Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0'); };
+      return '#' + f(5) + f(3) + f(1);
+    };
+    // the vehicle on the setup screen, wearing its rewards
+    function preview(v) {
+      const on = worn();
+      return `<div class="drive-preview lights-on k-${v.kind}${on.disco ? ' party' : ''}" id="drive-preview">${on.rainbow ? '<i class="px px-rainbow"></i>' : ''}${vehicleSVG(v.kind, v.livery)}${
+        ['sparkle', 'flag', 'balloons', 'crown'].filter(id => on[id]).map(id => `<span class="px px-${id}">${byReward[id].icon}</span>`).join('')}</div>`;
+    }
+    // the shelf of rewards: tap one he has earned to put it on or take it off
+    function shelf() {
+      const have = state.driveStars, next = nextReward(), i = REWARDS.indexOf(next), from = i > 0 ? REWARDS[i - 1].at : 0;
+      const share = next ? (have - from) / (next.at - from) : 1;
+      return `<div class="drive-rewards" id="drive-rewards">
+        <p class="rw-head">⭐ <b>${have}</b> star${have === 1 ? '' : 's'} collected · ${next ? `${next.at - have} more for ${next.icon} ${next.name}` : 'you have every reward! 🎉'}</p>
+        <div class="rw-bar"><i style="width:${Math.round(clamp(share, 0, 1) * 100)}%"></i></div>
+        <div class="rw-row">${REWARDS.map(x => earned(x)
+          ? `<button class="rw got${wearing(x.id) ? ' on' : ''}" data-rw="${x.id}" aria-pressed="${wearing(x.id)}" aria-label="${x.name}"><span>${x.icon}</span><small>${x.name}</small></button>`
+          : `<button class="rw locked" data-rw="${x.id}" aria-label="${x.name}, locked until ${x.at} stars"><span>${x.icon}</span><small>${x.at} ⭐</small></button>`).join('')}</div></div>`;
+    }
+    function reward(id) {
+      const x = byReward[id];
+      if (!x) return;
+      if (!earned(x)) return toast(`🔒 Collect ${x.at - state.driveStars} more ⭐ to get the ${x.name.toLowerCase()}!`);
+      const at = state.driveOff.indexOf(id);
+      if (at < 0) state.driveOff.push(id); else state.driveOff.splice(at, 1);
+      save();
+      $('#drive-rewards').outerHTML = shelf();
+      $('#drive-preview').outerHTML = preview(chosen());
+    }
+
     // ----- drawing: a road seen from behind our vehicle -----
     function box(x, y, w, h, rad, fill) {
       g.beginPath();
@@ -1337,8 +1487,17 @@
       g.save();
       g.translate(p.x + (r.bump > 0 ? Math.sin(r.t * 40) * s * 0.03 : 0), p.y);
       g.rotate(clamp((r.lane - r.x) * 0.1, -0.12, 0.12));
+      const wear = r.wear, lights = wear.disco ? [hue(r.t * 300), hue(r.t * 300 + 150)] : lv.lights;
+      if (wear.rainbow) { // stripes streaming out behind
+        const len = s * 0.5, bw = w * 0.66 / RAINBOW.length;
+        RAINBOW.forEach((c, i) => {
+          const fade = g.createLinearGradient(0, 0, 0, len), x0 = -w * 0.33 + i * bw, wob = Math.sin(r.t * 9 + i) * bw * 0.14;
+          fade.addColorStop(0, `rgba(${c},0.92)`); fade.addColorStop(1, `rgba(${c},0)`);
+          poly([[x0, 0], [x0 + bw + 0.5, 0], [(x0 + bw) * 1.25 + wob, len], [x0 * 1.25 + wob, len]], fade);
+        });
+      }
       oval(0, 0, w * 0.6, s * 0.085, 'rgba(0,0,0,0.34)');
-      glowDot(0, -h, w * (night ? 2 : 1.5), hexRGB(lv.lights[flip]), night ? 0.6 : 0.45);
+      glowDot(0, -h, w * (night ? 2 : 1.5), hexRGB(lights[flip]), night ? 0.6 : 0.45);
       box(-w * 0.47, -s * 0.2, w * 0.2, s * 0.2, 3, '#14171c');
       box(w * 0.27, -s * 0.2, w * 0.2, s * 0.2, 3, '#14171c');
       if (kind === 'police') {
@@ -1369,8 +1528,39 @@
       // light bar
       const bh = Math.max(5, s * 0.09), by = -h - bh * (kind === 'fire' ? 0.2 : 1);
       box(-w * 0.34, by, w * 0.68, bh, 3, '#39424f');
-      box(-w * 0.34, by, w * 0.32, bh, 3, flip ? lv.lights[0] : '#39424f');
-      box(w * 0.02, by, w * 0.32, bh, 3, flip ? '#39424f' : lv.lights[1]);
+      box(-w * 0.34, by, w * 0.32, bh, 3, flip ? lights[0] : '#39424f');
+      box(w * 0.02, by, w * 0.32, bh, 3, flip ? '#39424f' : lights[1]);
+      if (wear.flag) { // a pennant fluttering on a pole
+        const fx = -w * 0.28, top = -h - s * 0.6, wave = Math.sin(r.t * 9) * s * 0.03;
+        box(fx - 1.5, top, 3, s * 0.6, 1, '#e8ecf2');
+        poly([[fx, top], [fx + s * 0.34, top + s * 0.1 + wave], [fx, top + s * 0.2]], '#ff4757');
+        poly([[fx, top + s * 0.05], [fx + s * 0.17, top + s * 0.1 + wave * 0.5], [fx, top + s * 0.15]], '#ffd23f');
+      }
+      if (wear.balloons) { // three balloons tied to the back corner
+        const ax = w * 0.4, ay = -h;
+        [['#ff4757', -0.1, 0.78], ['#ffd23f', 0.08, 0.94], ['#3d9bf0', 0.25, 0.74]].forEach(([c, dx, up], i) => {
+          const bx = ax + dx * s + Math.sin(r.t * 2.4 + i * 2) * s * 0.03, top = ay - up * s + Math.cos(r.t * 3 + i) * s * 0.015;
+          g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, top + s * 0.13); g.stroke();
+          oval(bx, top, s * 0.11, s * 0.135, c);
+          oval(bx - s * 0.035, top - s * 0.05, s * 0.03, s * 0.045, 'rgba(255,255,255,0.55)');
+        });
+      }
+      if (wear.crown) { // a gold crown above the light bar
+        const cw = w * 0.3, ch = s * 0.2, cy = by - s * 0.015, tips = [[-cw * 0.58, cy - ch], [0, cy - ch * 1.12], [cw * 0.58, cy - ch]];
+        poly([[-cw / 2, cy], tips[0], [-cw * 0.22, cy - ch * 0.5], tips[1], [cw * 0.22, cy - ch * 0.5], tips[2], [cw / 2, cy]], '#ffc928');
+        box(-cw / 2, cy - ch * 0.28, cw, ch * 0.28, 1, '#f0a800');
+        [['#ff4757', 0], ['#3d9bf0', -0.3], ['#4cc970', 0.3]].forEach(([c, dx]) => oval(cw * dx, cy - ch * 0.14, ch * 0.09, ch * 0.09, c));
+        tips.forEach(([px, py]) => oval(px, py, ch * 0.09, ch * 0.09, '#fff3b0'));
+      }
+      if (wear.sparkle) { // twinkles drifting out behind
+        for (let i = 0; i < 7; i++) {
+          const k = (r.t * 1.2 + i / 7) % 1, sx = ((i * 0.618) % 1 - 0.5) * w * 1.1, sy = -s * 0.12 + k * s * 0.6;
+          const sz = (1 - k) * s * 0.1 * (0.7 + 0.3 * Math.sin(r.t * 14 + i * 3)), q = sz * 0.28;
+          g.globalAlpha = 1 - k;
+          poly([[sx, sy - sz], [sx + q, sy - q], [sx + sz, sy], [sx + q, sy + q], [sx, sy + sz], [sx - q, sy + q], [sx - sz, sy], [sx - q, sy - q]], i % 2 ? '#fff7b0' : '#ffffff');
+        }
+        g.globalAlpha = 1;
+      }
       g.restore();
       if (r.honkT > 0) stamp('📯', p.x + w * 0.85, p.y - h * 1.05, s * 0.5);
       if (r.bump > 0) stamp('💫', p.x, p.y - h * 1.25, s * 0.6);
@@ -1652,7 +1842,13 @@
       open: setup, go, setup, rescue: rescueTap,
       kind: k => { sel.kind = k; setup(); },
       country: id => { sel.c = id; if (sel.kind === 'mine') sel.kind = 'fire'; setup(); },
-      level: id => { if (byLevel[id] && unlocked(LEVELS.indexOf(byLevel[id]))) { sel.lv = id; setup(); } },
+      reward,
+      level: id => {
+        const i = LEVELS.indexOf(byLevel[id]);
+        if (i < 0) return;
+        if (!unlocked(i)) return toast(`🔒 Finish ${gate(i).name} first!`);
+        sel.lv = id; showLevel();
+      },
       next: () => { const n = LEVELS[LEVELS.indexOf(current()) + 1]; if (n && unlocked(LEVELS.indexOf(n))) sel.lv = n.id; go(); },
     };
   })();
@@ -1668,6 +1864,7 @@
     if (t.dataset.dvc) return Drive.country(t.dataset.dvc);
     if (t.dataset.dl) return Drive.level(t.dataset.dl);
     if (t.dataset.ri) return Drive.rescue(t.dataset.ri);
+    if (t.dataset.rw) return Drive.reward(t.dataset.rw);
     switch (t.id) {
       case 'open-copy': Copy.open(); openSheet('#copy'); break;
       case 'copy-start': Copy.start(); break;

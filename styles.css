@@ -825,7 +825,7 @@ h1 {
 .drive-setup > :last-child { margin-bottom: auto; }
 .drive-how { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.45; text-align: center; color: var(--soft); }
 .drive-how b { color: var(--ink); }
-.drive-preview { height: 124px; aspect-ratio: 404 / 196; }
+.drive-preview { position: relative; flex: none; height: 124px; aspect-ratio: 404 / 196; }
 .drive-preview svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .drive-kinds { justify-content: center; }
 .drive-flags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -874,19 +874,6 @@ h1 {
 .drive-key.honk.cool { background: rgba(255, 255, 255, 0.06); border-color: var(--line); filter: grayscale(1) brightness(0.8); }
 .drive-key.honk.cool::after { opacity: 1; }
 /* level cards on the setup screen */
-.drive-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
-.drive-lv {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  min-height: 118px; padding: 10px 6px; border-radius: 18px;
-  background: var(--card); border: 3px solid transparent; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.38);
-  text-align: center; line-height: 1.15;
-}
-.drive-lv:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.38); }
-.drive-lv.on { border-color: var(--sun); }
-.drive-lv[disabled] { opacity: 0.5; }
-.drive-lv-ico { font-size: 34px; line-height: 1.1; }
-.drive-lv b { font-size: 18px; font-weight: 900; }
-.drive-lv small { font-size: 13px; font-weight: 700; color: var(--soft); }
 .drive-lv-stars { font-size: 14px; font-weight: 800; color: var(--soft); }
 .drive-lv-stars i, .drive-medal i { font-style: normal; filter: grayscale(1); opacity: 0.35; }
 .lv-easy { background: linear-gradient(180deg, rgba(61, 155, 240, 0.5), rgba(63, 174, 90, 0.5)); }
@@ -904,12 +891,15 @@ h1 {
   .paint-label { flex-basis: 62px; font-size: 15px; }
   .flag-btn { width: 44px; height: 44px; font-size: 24px; }
   .drive-key { min-height: 66px; }
-  .drive-levels { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .drive-lv { min-height: 92px; }
+  .drive-map { height: 380px; }
+  .rw { padding: 6px 1px; min-height: 62px; }
+  .rw span { font-size: 23px; }
+  .rw small { font-size: 10px; }
+  .rw-head { font-size: 15px; }
   .drive-how { font-size: 17px; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  .drive-preview { height: 80px; }
+  .drive-preview { height: 80px; --e: 0.65; }
   .drive-key { min-height: 54px; }
   .drive-road { min-height: 180px; }
 }
@@ -1113,3 +1103,75 @@ h1 {
 @keyframes rescue-pop { 50% { transform: scale(1.18); } }
 @keyframes rescue-hop { 50% { transform: translateY(-14px); } }
 @media (prefers-reduced-motion: reduce) { .rescue-it.pop, .rescue-hero.yay, .rescue-goal.down { animation: none; } }
+
+/* Rescue Drive: the level map */
+.drive-map {
+  position: relative; flex: none; width: 100%; height: 340px; border-radius: 22px; overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.16); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.38); background: #7cc46a;
+}
+.drive-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.map-stop {
+  position: absolute; z-index: 1; transform: translate(-50%, -27px); display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 0; border: 0; background: none; color: var(--ink); line-height: 1.1;
+}
+.map-pin {
+  display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; font-size: 28px;
+  background-color: #1b2742; border: 3px solid #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.42);
+}
+.map-stop:active .map-pin { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.42); }
+.map-stop.on .map-pin { border-color: var(--sun); box-shadow: 0 0 0 5px rgba(255, 210, 63, 0.5), 0 3px 0 rgba(0, 0, 0, 0.42); }
+.map-stop.locked .map-pin { background: #5b6675; border-color: #cfd6df; font-size: 24px; }
+.map-label { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 8px 4px; border-radius: 10px; background: rgba(7, 18, 38, 0.82); }
+.map-label b { font-size: 14px; font-weight: 900; white-space: nowrap; }
+.map-label .drive-lv-stars { font-size: 11px; white-space: nowrap; }
+.map-stop.locked .map-label b { color: var(--soft); }
+.map-car {
+  position: absolute; z-index: 2; width: 62px; aspect-ratio: 404 / 196; transform: translate(-50%, calc(-100% - 30px)); pointer-events: none;
+  transition: left 0.7s cubic-bezier(0.4, 0, 0.2, 1), top 0.7s cubic-bezier(0.4, 0, 0.2, 1); filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.45));
+}
+.map-car svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* Rescue Drive: star rewards */
+.drive-rewards { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 12px; border-radius: 18px; background: var(--card); }
+.rw-head { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.3; text-align: center; color: var(--soft); }
+.rw-head b { font-size: 19px; color: var(--sun); }
+.rw-bar { height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.rw-bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #ffb703, #ffd23f); }
+.rw-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.rw {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 72px; padding: 8px 2px;
+  border-radius: 14px; background: rgba(255, 255, 255, 0.06); border: 3px solid transparent; color: var(--ink); line-height: 1.1;
+}
+.rw span { font-size: 27px; line-height: 1; }
+.rw small { font-size: 11px; font-weight: 800; color: var(--soft); }
+.rw.on { border-color: var(--sun); background: rgba(255, 210, 63, 0.16); }
+.rw.on small { color: var(--ink); }
+.rw.got:not(.on) span, .rw.locked span { filter: grayscale(1); opacity: 0.5; }
+.rw.locked small { white-space: nowrap; }
+.rw:active { transform: translateY(2px); }
+.drive-card .drive-total { color: var(--soft); font-weight: 800; }
+
+/* rewards shown on the vehicle on the setup screen (it faces right) */
+.drive-preview { --roof: 30%; --rear: 30%; --mid: 35%; --e: 1; }
+.drive-preview.k-ems { --roof: 26%; --rear: 26%; }
+.drive-preview.k-police { --roof: 33%; --rear: 47%; --mid: 38%; }
+.px { position: absolute; line-height: 1; pointer-events: none; }
+.px-crown { left: var(--mid); bottom: calc(100% - var(--roof) - 3%); margin-left: -0.5em; font-size: calc(26px * var(--e)); }
+.px-flag { left: 12%; bottom: calc(100% - var(--rear) - 4%); margin-left: -0.25em; font-size: calc(28px * var(--e)); }
+.px-balloons { left: 5%; bottom: calc(100% - var(--rear) + 4%); margin-left: -0.8em; font-size: calc(32px * var(--e)); animation: px-bob 2.2s ease-in-out infinite; }
+.px-sparkle { left: -15%; top: 50%; font-size: calc(24px * var(--e)); animation: px-twinkle 0.9s ease-in-out infinite; }
+.px-rainbow {
+  left: -30%; top: 52%; width: 38%; height: 26%; border-radius: 6px 0 0 6px;
+  background: linear-gradient(180deg, #ff4d4d 0 16.6%, #ff9f1c 0 33.3%, #ffd23f 0 50%, #4cc970 0 66.6%, #3d9bf0 0 83.3%, #9b5de5 0);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000); mask-image: linear-gradient(90deg, transparent, #000);
+}
+.drive-preview.party .lamp-a { animation: px-party-a 1s steps(1) infinite; }
+.drive-preview.party .lamp-b { animation: px-party-b 1s steps(1) infinite; }
+.drive-preview.party .glow-a { animation: glowA 0.5s steps(1) infinite, px-party-glow 1s steps(1) infinite; }
+.drive-preview.party .glow-b { animation: glowB 0.5s steps(1) infinite, px-party-glow 1s steps(1) infinite; }
+@keyframes px-bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
+@keyframes px-twinkle { 50% { transform: scale(0.6); opacity: 0.5; } }
+@keyframes px-party-a { 0%, 100% { filter: brightness(1.5) saturate(1.6); } 25%, 75% { filter: brightness(0.5); } 50% { filter: brightness(1.5) saturate(1.6) hue-rotate(140deg); } }
+@keyframes px-party-b { 0%, 50%, 100% { filter: brightness(0.5); } 25% { filter: brightness(1.5) saturate(1.6) hue-rotate(70deg); } 75% { filter: brightness(1.5) saturate(1.6) hue-rotate(250deg); } }
+@keyframes px-party-glow { 0%, 100% { filter: blur(12px); } 25% { filter: blur(12px) hue-rotate(70deg); } 50% { filter: blur(12px) hue-rotate(140deg); } 75% { filter: blur(12px) hue-rotate(250deg); } }
+@media (prefers-reduced-motion: reduce) { .px-balloons, .px-sparkle { animation: none; } .map-car { transition: none; } }
