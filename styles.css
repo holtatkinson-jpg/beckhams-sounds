@@ -874,7 +874,7 @@ h1 {
 .drive-key.honk.cool { background: rgba(255, 255, 255, 0.06); border-color: var(--line); filter: grayscale(1) brightness(0.8); }
 .drive-key.honk.cool::after { opacity: 1; }
 /* level cards on the setup screen */
-.drive-levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
+.drive-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
 .drive-lv {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   min-height: 118px; padding: 10px 6px; border-radius: 18px;
@@ -890,6 +890,8 @@ h1 {
 .drive-lv-stars { font-size: 14px; font-weight: 800; color: var(--soft); }
 .drive-lv-stars i, .drive-medal i { font-style: normal; filter: grayscale(1); opacity: 0.35; }
 .lv-easy { background: linear-gradient(180deg, rgba(61, 155, 240, 0.5), rgba(63, 174, 90, 0.5)); }
+.lv-beach { background: linear-gradient(180deg, rgba(30, 144, 230, 0.55), rgba(241, 223, 166, 0.5)); }
+.lv-snow { background: linear-gradient(180deg, rgba(111, 159, 209, 0.6), rgba(244, 248, 252, 0.42)); }
 .lv-medium { background: linear-gradient(180deg, rgba(233, 121, 63, 0.5), rgba(134, 179, 92, 0.45)); }
 .lv-hard { background: linear-gradient(180deg, rgba(42, 31, 92, 0.95), rgba(12, 16, 38, 0.95)); border-color: rgba(255, 255, 255, 0.14); }
 .lv-real { background: linear-gradient(180deg, rgba(125, 138, 153, 0.55), rgba(43, 52, 66, 0.85)); }
@@ -903,7 +905,7 @@ h1 {
   .flag-btn { width: 44px; height: 44px; font-size: 24px; }
   .drive-key { min-height: 66px; }
   .drive-levels { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .drive-lv { min-height: 100px; }
+  .drive-lv { min-height: 92px; }
   .drive-how { font-size: 17px; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
@@ -1078,3 +1080,36 @@ h1 {
 /* the line under the how-to that says what this level has in store */
 .drive-tip { margin-top: -4px; color: var(--sun); }
 .drive-tip b { color: var(--ink); }
+
+/* the rescue to do on arrival */
+.rescue { gap: 12px; }
+.rescue-scene { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.rescue-hero { font-size: 72px; line-height: 1; }
+.rescue-hero.yay, .rescue-goal.down { animation: rescue-hop 0.5s ease 2; }
+.rescue-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.rescue-it {
+  width: 70px; height: 70px; padding: 0; border-radius: 20px; border: 3px solid var(--line);
+  background: rgba(255, 255, 255, 0.08); color: inherit; font-size: 40px; line-height: 1;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.38);
+}
+.rescue-it.pop { animation: rescue-pop 0.25s ease; }
+.rescue-it.half { font-size: 26px; }
+.rescue-it.ok { background: rgba(52, 199, 89, 0.24); border-color: var(--green); }
+.rescue-it.no { opacity: 0.5; }
+.rescue-it.tl { background: #141a2b; }
+.rescue-it.tl::before { content: ""; display: block; width: 36px; height: 36px; margin: auto; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 16px #ff3b30; }
+.rescue-it.tl.ok::before { background: #34c759; box-shadow: 0 0 16px #34c759; }
+.rescue-climb { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 200px; }
+.rescue-tower { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.rescue-goal { position: relative; z-index: 1; margin-bottom: -22px; font-size: 42px; line-height: 1; }
+.rescue-base { font-size: 140px; line-height: 1; }
+.rescue-ladder { position: relative; width: 36px; height: 100%; }
+.rescue-ladder i {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 12%;
+  border-left: 5px solid #d7dde6; border-right: 5px solid #d7dde6;
+  background: repeating-linear-gradient(to top, transparent 0 13px, #d7dde6 13px 18px);
+  transition: height 0.25s ease;
+}
+@keyframes rescue-pop { 50% { transform: scale(1.18); } }
+@keyframes rescue-hop { 50% { transform: translateY(-14px); } }
+@media (prefers-reduced-motion: reduce) { .rescue-it.pop, .rescue-hero.yay, .rescue-goal.down { animation: none; } }
